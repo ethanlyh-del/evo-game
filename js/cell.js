@@ -15,29 +15,34 @@ function microBg(c,cam,A,B,tint){
    ======================================================== */
 const Pro={id:'pro',W:5200,N:130,CS:40,con:null,row:0,
  start(){const S=G.S;this.con=new Float32Array(this.N*this.N);this.img=document.createElement('canvas');this.img.width=this.img.height=this.N;this.ic=this.img.getContext('2d');this.id8=this.ic.createImageData(this.N,this.N);
-  this.seed=Math.random()*900|0;this.t=0;this.look=0;this.d={stage:'cell',size:.62,len:.75,wid:1,r:[17,23,27,28,27,24,19],b:[0,0,0,0,0,0,0],c1:'#6a4aa5',c2:'#b79be8',c3:'#3e2a75',c4:'#e8a0d8',pat:'none',parts:[PT('c_cilia',0,0),PT('e_round',.84,.5,.85)]};
-  this.reset();for(let i=0;i<40;i++)this.field(1);
+  this.seed=Math.random()*900|0;this.t=0;this.look=0;this.d=PRO_D;
+  this.ae=[];this.safe=20;this.p={x:this.W/2,y:this.W/2};this.field(1);this.reset();this.field(1);
   toast('你是一個怕氧氣的細胞。淡藍色的氧氣泡泡一碰就死!去找橘色、會呼吸的細胞',6500);},
- reset(){this.p={x:this.W/2,y:this.W/2,vx:0,vy:0,a:0,sta:100};this.safe=20;this.an=newAnim();this.dead=0;this.got=0;this.ae=[];FX=[];
-  for(let i=0;i<CONFIG.aerobes;i++){let x,y,k=0;do{x=rand(250,this.W-250);y=rand(250,this.W-250);}while((dist(x,y,this.p.x,this.p.y)<CONFIG.aerobeMin||this.ae.some(o=>dist(o.x,o.y,x,y)<1500))&&++k<400);this.ae.push({x,y,a:rand(0,TAU),vx:0,vy:0,t:0,run:0,tired:0,hold:0,w:rand(0,9)});}
-  this.oth=[];for(let i=0;i<26;i++)this.oth.push({x:rand(100,this.W-100),y:rand(100,this.W-100),a:rand(0,TAU),s:rand(.35,.9),k:i%3,an:newAnim()});
+ reset(){this.p={x:this.W/2,y:this.W/2,vx:0,vy:0,a:0,sta:100};this.safe=20;this.an=newAnim();/* 重生點附近先清掉氧氣 */for(let j=0;j<this.N;j++)for(let i=0;i<this.N;i++)this.con[j*this.N+i]*=smooth((dist((i+.5)*40,(j+.5)*40,this.p.x,this.p.y)-300)/250);this.dead=0;this.got=0;this.ae=[];FX=[];
+  for(let i=0;i<CONFIG.aerobes;i++){let x,y,k=0;do{x=rand(250,this.W-250);y=rand(250,this.W-250);}while((dist(x,y,this.p.x,this.p.y)<CONFIG.aerobeMin||this.ae.some(o=>dist(o.x,o.y,x,y)<1500))&&++k<400);this.ae.push({x,y,a:rand(0,TAU),vx:0,vy:0,t:0,hold:0,w:rand(0,9)});}
+  this.oth=[];for(let i=0;i<26;i++){const o={a:rand(0,TAU),s:rand(.35,.9),k:i%3,an:newAnim(),dumb:i%4===0};this.oth.push(o);this.putOth(o,i<4);}
   this.cam={x:this.p.x-VW/2,y:this.p.y-VH/2};},
+ /* 放在沒有氧氣、玩家看不到的地方(near:開場時放在附近) */
+ putOth(o,near){for(let k=0;k<60;k++){o.x=near?this.p.x+rand(-420,420):rand(100,this.W-100);o.y=near?this.p.y+rand(-300,300):rand(100,this.W-100);const d=dist(o.x,o.y,this.p.x,this.p.y);if(this.at(o.x,o.y)<.15&&(near?d>120:d>Math.hypot(VW,VH)/2+80))break;}o.dead=0;},
  at(x,y){const n=this.N,f=clamp(x/this.CS-.5,0,n-1.01),g=clamp(y/this.CS-.5,0,n-1.01),i=f|0,j=g|0,a=f-i,b=g-j,c=this.con;return lerp(lerp(c[j*n+i],c[j*n+i+1],a),lerp(c[(j+1)*n+i],c[(j+1)*n+i+1],a),b);},
  /* 氧氣濃度場:慢慢飄動;會呼吸的細胞會吸光周圍,過一陣子才補回來 */
  field(dt){const n=this.N,c=this.con,z=this.t*.018+this.seed;for(let j=0;j<n;j++){const calc=(j&7)===(this.row&7);if(calc||dt>=1)for(let i=0;i<n;i++){const v=n3(i*.1+this.seed,j*.1,z)*.72+n3(i*.23,j*.23+50,z*1.5)*.28;let t=smooth((v-.5)/.08);const d=dist((i+.5)*40,(j+.5)*40,this.W/2,this.W/2);if(this.safe>0)t*=smooth((d-300)/250);const k=j*n+i,st=dt>=1?1:.14*dt*8;c[k]+=clamp(t-c[k],-st*1.5,st);}}
   this.row++;for(const a of this.ae){const R=175,i0=Math.max(0,(a.x-R)/40|0),i1=Math.min(n-1,(a.x+R)/40|0),j0=Math.max(0,(a.y-R)/40|0),j1=Math.min(n-1,(a.y+R)/40|0);for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const q=smooth((dist((i+.5)*40,(j+.5)*40,a.x,a.y)-115)/60);if(c[j*n+i]>q){if(Math.random()<.02&&c[j*n+i]>.5)FX.push({x:(i+.5)*40,y:(j+.5)*40,vx:(a.x-i*40)*1.2,vy:(a.y-j*40)*1.2,t:0,l:.6,r:4,col:'rgba(200,240,255,.8)'});c[j*n+i]=q;}}}},
  update(dt){this.t+=dt;this.safe-=dt;const p=this.p;stepAnim(this.an,dt);this.field(dt);stepFX(dt);
-  for(const o of this.oth){stepAnim(o.an,dt);o.a+=Math.sin(this.t*.3+o.s*50)*dt*.4;o.x=clamp(o.x+Math.cos(o.a)*14*dt,60,this.W-60);o.y=clamp(o.y+Math.sin(o.a)*14*dt,60,this.W-60);}
+  /* 旁邊的厭氧細胞:會躲氧氣,但被氧氣飄到一樣會死 */
+  for(const o of this.oth){stepAnim(o.an,dt);if(o.dead>0){o.dead-=dt;if(o.dead<=0)this.putOth(o);continue;}
+   o.a+=Math.sin(this.t*.3+o.s*50)*dt*.4;o.t=(o.t||0)-dt;if(o.t<0){o.t=.6;if(!o.dumb&&this.at(o.x+Math.cos(o.a)*70,o.y+Math.sin(o.a)*70)>.3){let b=9,ba=o.a;for(let i=0;i<8;i++){const q=i*TAU/8,v=this.at(o.x+Math.cos(q)*80,o.y+Math.sin(q)*80);if(v<b){b=v;ba=q;}}o.a=ba;}}
+   const X=o.x+Math.cos(o.a)*20*dt,Y=o.y+Math.sin(o.a)*20*dt;if(X<60||Y<60||X>this.W-60||Y>this.W-60)o.a+=Math.PI;o.x=clamp(X,60,this.W-60);o.y=clamp(Y,60,this.W-60);
+   if(this.at(o.x,o.y)>.5){o.dead=1.6;burst(o.x,o.y,10,'#d8f4ff',80);}}
   if(this.dead>0){this.dead-=dt;if(this.dead<=0){G.S.deaths++;this.reset();this.safe=25;}return;}
   if(this.got>0){this.got+=dt;const a=this.gotA;a.x=lerp(a.x,p.x,dt*3);a.y=lerp(a.y,p.y,dt*3);if(this.got>2.6)becomeCell();return;}
   this.look+=dt;const A=axis(),dash=IN.hold.dash&&A.m>.1&&p.sta>1;p.sta=clamp(p.sta+dt*(dash?-30:14),0,100);const v=150*(dash?1.75:1);this.an.dash=dash;
   p.vx+=(A.x*v-p.vx)*Math.min(1,dt*4);p.vy+=(A.y*v-p.vy)*Math.min(1,dt*4);p.x=clamp(p.x+p.vx*dt,60,this.W-60);p.y=clamp(p.y+p.vy*dt,60,this.W-60);if(A.m>.1)p.a=turnTo(p.a,Math.atan2(A.y,A.x),dt*5);this.an.wave=1+A.m*2;
-  for(const a of this.ae){a.t-=dt;a.w+=dt;const d=dist(a.x,a.y,p.x,p.y);let sp=78;
-   if(d<250&&a.tired<=0&&a.run<=0)a.run=1.7;
-   if(a.run>0){a.run-=dt;if(a.run<=0)a.tired=2.6;a.a=turnTo(a.a,Math.atan2(a.y-p.y,a.x-p.x)+Math.sin(a.w*5)*.5,dt*5);sp=185;}
-   else{if(a.tired>0){a.tired-=dt;sp=52;}if(a.t<0){a.t=rand(.8,1.8);let b=-1,ba=a.a;for(let i=0;i<7;i++){const q=a.a+rand(-1.5,1.5),X=a.x+Math.cos(q)*330,Y=a.y+Math.sin(q)*330,o=(X<150||Y<150||X>this.W-150||Y>this.W-150)?-2:this.at(X,Y)+Math.random()*.5;if(o>b){b=o;ba=q;}}a.ta=ba;}a.a=turnTo(a.a,a.ta||a.a,dt*1.6);}
+  /* 會呼吸的細胞:慢慢漂,不會躲玩家。喜歡氧氣,但有時會漂出來 */
+  for(const a of this.ae){a.t-=dt;a.w+=dt;const d=dist(a.x,a.y,p.x,p.y),sp=CONFIG.aerobeSpeed;
+   if(a.t<0){a.t=rand(2.5,5);const like=Math.random()<.5?1:-1;let b=-9,ba=a.a;for(let i=0;i<7;i++){const q=a.a+rand(-1.3,1.3),X=a.x+Math.cos(q)*330,Y=a.y+Math.sin(q)*330,o=(X<150||Y<150||X>this.W-150||Y>this.W-150)?-5:this.at(X,Y)*like+Math.random()*.5;if(o>b){b=o;ba=q;}}a.ta=ba;}a.a=turnTo(a.a,a.ta==null?a.a:a.ta,dt*.7);
    a.x+=Math.cos(a.a)*sp*dt;a.y+=Math.sin(a.a)*sp*dt;if(a.x<90||a.x>this.W-90||a.y<90||a.y>this.W-90){a.x=clamp(a.x,90,this.W-90);a.y=clamp(a.y,90,this.W-90);a.a=a.ta=Math.atan2(this.W/2-a.y,this.W/2-a.x);}
-   if(d<52){a.hold+=dt;a.tired=Math.max(a.tired,.3);a.run=0;a.x=lerp(a.x,p.x,dt*2);a.y=lerp(a.y,p.y,dt*2);this.an.bite=.8;if(a.hold>1){this.got=.01;this.gotA=a;SFX.win();burst(p.x,p.y,40,'#ffd27a',200);}}else a.hold=Math.max(0,a.hold-dt*.6);}
+   if(d<52){a.hold+=dt;a.x=lerp(a.x,p.x,dt*2);a.y=lerp(a.y,p.y,dt*2);this.an.bite=.8;if(a.hold>1){this.got=.01;this.gotA=a;SFX.win();burst(p.x,p.y,40,'#ffd27a',200);}}else a.hold=Math.max(0,a.hold-dt*.6);}
   const o=this.at(p.x,p.y);this.warn=clamp((o-.12)/.38,0,1);if(o>.5&&!this.got){this.dead=2.6;SFX.die();G.shake=.4;burst(p.x,p.y,30,'#d8f4ff',150);toast('💀 碰到氧氣了!厭氧細胞受不了氧氣…再試一次',3000);}
   this.cam.x=lerp(this.cam.x,clamp(p.x-VW/2,-80,Math.max(-80,this.W-VW+80)),Math.min(1,dt*5));this.cam.y=lerp(this.cam.y,clamp(p.y-VH/2,-80,Math.max(-80,this.W-VH+80)),Math.min(1,dt*5));
   setBar('sta',p.sta);},
@@ -45,10 +50,10 @@ const Pro={id:'pro',W:5200,N:130,CS:40,con:null,row:0,
   const A=this.id8.data,cn=this.con;for(let i=0;i<cn.length;i++){const a=smooth((cn[i]-.3)/.22);A[i*4]=130;A[i*4+1]=205;A[i*4+2]=245;A[i*4+3]=a*125;}this.ic.putImageData(this.id8,0,0);
   c.save();c.translate(-K.x,-K.y);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(this.img,0,0,this.W,this.W);
   c.strokeStyle='rgba(200,160,230,.35)';c.lineWidth=14;c.strokeRect(0,0,this.W,this.W);
-  for(const o of this.oth)if(o.x>K.x-90&&o.x<K.x+VW+90&&o.y>K.y-90&&o.y<K.y+VH+90){c.save();c.translate(o.x,o.y);c.rotate(o.a);c.globalAlpha=.75;const s=o.s*26;if(o.k===0){E(c,0,0,s,s,'#7d6a3c','#3d3118',3);E(c,s*.2,0,s*.4,s*.4,'#b8a35c');}else if(o.k===1){E(c,0,0,s*1.5,s*.6,'#5d8a5a','#26402a',3);E(c,-s*.4,0,s*.3,s*.25,'#a6d08e');}else{for(let i=0;i<4;i++)E(c,(i-1.5)*s*.8,Math.sin(i+o.an.t)*3,s*.46,s*.46,'#9a5878','#4a2238',2.5);}c.restore();}
+  for(const o of this.oth)if(o.x>K.x-90&&o.x<K.x+VW+90&&o.y>K.y-90&&o.y<K.y+VH+90){c.save();c.translate(o.x,o.y);c.rotate(o.a);c.globalAlpha=.75;if(o.dead>0){const q=o.dead/1.6;c.globalAlpha=q*.75;c.scale(.6+q*.4,.35+q*.65);}const s=o.s*26;if(o.k===0){E(c,0,0,s,s,'#7d6a3c','#3d3118',3);E(c,s*.2,0,s*.4,s*.4,'#b8a35c');}else if(o.k===1){E(c,0,0,s*1.5,s*.6,'#5d8a5a','#26402a',3);E(c,-s*.4,0,s*.3,s*.25,'#a6d08e');}else{for(let i=0;i<4;i++)E(c,(i-1.5)*s*.8,Math.sin(i+o.an.t)*3,s*.46,s*.46,'#9a5878','#4a2238',2.5);}c.restore();}
   const i0=Math.max(0,K.x/40|0),i1=Math.min(n-1,(K.x+VW)/40|0),j0=Math.max(0,K.y/40|0),j1=Math.min(n-1,(K.y+VH)/40|0);
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const v=cn[j*n+i];if(v<.5)continue;const s=i*7.3+j*13.7,r=(3+hash(s)*8)*clamp((v-.4)*2,0,1),x=(i+hash(s+1))*40+Math.sin(this.t+s)*4,y=(j+hash(s+2))*40+Math.cos(this.t*.8+s)*5;E(c,x,y,r,r,'rgba(215,243,255,.22)','rgba(235,250,255,.75)',1.3);E(c,x-r*.3,y-r*.35,r*.25,r*.25,'rgba(255,255,255,.9)');}
-  for(const a of this.ae){const g=c.createRadialGradient(a.x,a.y,8,a.x,a.y,120);g.addColorStop(0,'rgba(255,180,90,.35)');g.addColorStop(1,'rgba(255,160,70,0)');E(c,a.x,a.y,120,120,g);const s=this.got&&a===this.gotA?Math.max(.6,1.15-this.got*.3):1.15;c.lineCap='round';c.strokeStyle='#d8722c';c.lineWidth=2.5;c.beginPath();for(let i=0;i<10;i++){const u=20+i*5,w=Math.sin(a.w*12-i*.8)*i*.8;c.lineTo(a.x-Math.cos(a.a)*u-Math.sin(a.a)*w,a.y-Math.sin(a.a)*u+Math.cos(a.a)*w);}if(!this.got)c.stroke();mito(c,a.x,a.y,s,a.a);E(c,a.x+Math.cos(a.a-.5)*15,a.y+Math.sin(a.a-.5)*15,3.4,3.4,'#fff','#5c2408',1);E(c,a.x+Math.cos(a.a-.45)*16,a.y+Math.sin(a.a-.45)*16,1.6,1.6,'#222');if(a.hold>0&&!this.got){c.strokeStyle='#ffe08a';c.lineWidth=6;c.beginPath();c.arc(a.x,a.y,46,-Math.PI/2,-Math.PI/2+TAU*a.hold);c.stroke();}}
+  for(const a of this.ae){const g=c.createRadialGradient(a.x,a.y,8,a.x,a.y,120);g.addColorStop(0,'rgba(255,180,90,.35)');g.addColorStop(1,'rgba(255,160,70,0)');E(c,a.x,a.y,120,120,g);const s=this.got&&a===this.gotA?Math.max(.6,1.15-this.got*.3):1.15;mito(c,a.x,a.y,s*(1+Math.sin(a.w*1.5)*.03),a.a);if(a.hold>0&&!this.got){c.strokeStyle='#ffe08a';c.lineWidth=6;c.beginPath();c.arc(a.x,a.y,46,-Math.PI/2,-Math.PI/2+TAU*a.hold);c.stroke();}}
   const p=this.p;c.save();c.translate(p.x,p.y);c.rotate(p.a);if(this.dead>0){const k=this.dead/2.6;c.globalAlpha=k;c.scale(.5+k*.5,.3+k*.7);}if(this.got){c.globalAlpha=.8;const s=1+Math.sin(Math.min(1,this.got)*Math.PI)*.35;c.scale(s,s);}drawCellBody(c,this.d,this.an,this.dead>0?1:0);c.restore();
   drawFX(c,1);c.restore();
   /* 靠近氧氣的警告 */
@@ -65,7 +70,7 @@ function becomeCell(){const S=G.S;S.stage='cell';S.d=starterCell();S.pool=calc(S
    ======================================================== */
 const CCOL=[['#e0637a','#ffc4c8','#8a2346','#ffd166'],['#3fae8a','#c3f5d8','#1c6650','#ff9a5c'],['#d98c2b','#ffe6a8','#8a4a10','#5cc8ff'],['#7c63d8','#d8ccff','#3d2a94','#7ff0c0'],['#3f86c9','#bfe4ff','#1d3f82','#ffc94d'],['#b7569c','#f7c6ea','#6b1f5a','#9be53c'],['#7a9a35','#e6f5ae','#3f5a12','#e8557a']];
 function genCell(role,size){const k=pick(CCOL),f=rand(.8,1.25),d={stage:'cell',size,len:.8*f,wid:rand(.8,1.15),r:[rand(8,20),rand(16,24),rand(22,30),rand(24,32),rand(22,30),rand(18,26),rand(12,20)],b:[0,0,0,0,0,0,0],c1:k[0],c2:k[1],c3:k[2],c4:k[3],pat:pick(['none','none','spot','stripe','net','grad','star']),mito:1,parts:[]};const P=d.parts;
- P.push(PT(role==='hunt'?'c_jaw':role==='both'?'c_prob':'c_filter',1,0,role==='hunt'?1.2:1));P.push(PT(Math.random()<.25?'e_stalk':'e_round',rand(.7,.88),rand(.35,.65),rand(.8,1.2)));P.push(PT(pick(['c_flag','c_cilia','c_flag','c_jet']),0,0));
+ P.push(PT(role==='hunt'?'c_jaw':role==='both'?'c_prob':'c_filter',1,0,role==='hunt'?1.2:1));if(Math.random()<.4)P.push(PT('c_spot',rand(.78,.9),rand(.3,.55),rand(.8,1.1)));if(Math.random()<.3)P.push(PT(pick(['c_fat','c_mito']),rand(.2,.6),rand(-.6,.6)));P.push(PT(pick(['c_flag','c_cilia','c_flag','c_jet']),0,0));
  if(Math.random()<.5)P.push(PT(pick(['c_cilia','c_tent','c_fan']),rand(.2,.5),1));if(role==='spike')for(const t of[.25,.5,.75])P.push(PT('h_spike',t,1,1.1));else if(Math.random()<.35)P.push(PT(pick(['h_spike','c_plate','c_poison']),rand(.4,.7),1));if(Math.random()<.4)P.push(PT(pick(['d_star','c_pearl','d_ant','c_fan','c_chlor']),rand(.2,.6),rand(-.5,.5)));return d;}
 const cellR=d=>{const b=bounds(geom(d));return(b.r-b.l+b.b-b.t)/4.4;};
 const Cell={id:'cell',
@@ -80,7 +85,7 @@ const Cell={id:'cell',
  hurtP(dm,e){const S=G.S;if(this.p.inv>0||this.dead)return;dm*=this.st.def;S.hp-=dm;this.p.hit=1;G.shake=.2;SFX.hurt();floater(this.p.x,this.p.y-this.r,'-'+Math.max(1,Math.round(dm)),'#ff8080');if(this.st.thorn&&e)this.hurt(e,this.st.thorn*1.3*Math.sqrt(G.S.d.size),true);if(S.hp<=0)this.die('被 '+(e?'別的細胞吃掉了':'毒死了'));},
  die(w){this.dead=2.4;G.S.deaths++;SFX.die();burst(this.p.x,this.p.y,40,G.S.d.c2,190);toast('💀 你'+w+'!你的後代會繼續活下去…',2800);},
  update(dt){const S=G.S,p=this.p,st=this.st;stepAnim(this.an,dt);stepFX(dt);S.time+=dt;this.z=lerp(this.z,this.zoom(),dt*2);
-  if(this.dead>0){this.dead-=dt;if(this.dead<=0){S.hp=st.hpMax;S.food=Math.max(S.food,60);S.sta=S.air=100;p.x+=rand(-900,900);p.y+=rand(-900,900);p.inv=4;this.es=[];this.fs=[];for(let i=0;i<46;i++)this.food(true);for(let i=0;i<6;i++)this.spawn(true);}return;}
+  if(this.dead>0){this.dead-=dt;if(this.dead<=0){S.hp=st.hpMax;S.food=Math.max(S.food,60);S.sta=st.staMax;S.air=100;p.x+=rand(-900,900);p.y+=rand(-900,900);p.inv=4;this.es=[];this.fs=[];for(let i=0;i<46;i++)this.food(true);for(let i=0;i<6;i++)this.spawn(true);}return;}
   const A=axis(),dash=IN.hold.dash&&A.m>.1&&S.sta>1;let v=st.swimV*(dash?1.7+st.jet*.25:1);this.an.dash=dash;this.an.wave=1+A.m*3;
   p.vx+=(A.x*v-p.vx)*Math.min(1,dt*3.5);p.vy+=(A.y*v-p.vy)*Math.min(1,dt*3.5);p.x+=p.vx*dt;p.y+=p.vy*dt;if(A.m>.1)p.a=turnTo(p.a,Math.atan2(A.y,A.x),dt*6);p.hit=Math.max(0,p.hit-dt*4);p.cd-=dt;p.inv-=dt;
   if(st.photo)S.food=Math.min(100,S.food+st.photo*.6*dt);
@@ -112,5 +117,5 @@ const Cell={id:'cell',
   for(const e of list){c.save();c.translate(e.x,e.y);c.rotate(e.a);drawCellBody(c,e.d,e.an,e.hit);c.restore();if(e.hp<e.st.hpMax)hpBar(c,e.x,e.y-e.r-18/z,46/z,e.hp/e.st.hpMax,z);}
   if(!(this.dead>0)){c.save();c.translate(p.x,p.y);c.rotate(p.a);if(p.inv>0&&Math.sin(G.time*18)>0)c.globalAlpha=.55;drawCellBody(c,G.S.d,this.an,p.hit);c.restore();}
   drawFX(c,z);c.restore();
-  const v=this.st.vis;darkness(c,v?clamp(.5-v*.16,0,.4):.86,[{x:VW/2+(p.x-K.x)*z,y:VH/2+(p.y-K.y)*z,r:(200+v*160)*Math.max(1,z)}],'#04202e');},
+  const v=this.st.vis;darkness(c,v?clamp(.2-v*.12,0,.2):.36,[{x:VW/2+(p.x-K.x)*z,y:VH/2+(p.y-K.y)*z,r:(290+v*160)*Math.max(1,z)}],'#04202e');},
 };

@@ -7,6 +7,7 @@ const CONFIG={
  cellGoal:160,     /* 細胞長大到多少可以演化成動物 */
  aerobes:2,        /* 開頭地圖上有幾隻會呼吸的細胞 */
  aerobeMin:1700,   /* 牠們離玩家至少多遠(越大越難找) */
+ aerobeSpeed:32,   /* 牠們漂多快(玩家是 150) */
  hintAfter:80,     /* 找幾秒後開始給微弱提示 */
  startDna:40,      /* 剛變成動物時多送的 DNA */
 };
@@ -17,7 +18,9 @@ addEventListener('resize',resize);resize();
 
 /* ===== 存檔:10 格 ===== */
 const KEY='evogame_v1';
-const DB=(()=>{try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.slots)){d.slots.length=10;return{slots:Array.from(d.slots,x=>x||null),mute:!!d.mute};}}catch(e){}return{slots:Array(10).fill(null),mute:false};})();
+/* 舊存檔的細胞拿掉眼睛(DNA 會自動退回來) */
+function fixSlot(s){if(s&&s.stage==='cell'&&s.d&&Array.isArray(s.d.parts))s.d.parts=s.d.parts.filter(p=>p&&p.id!=='e_round'&&p.id!=='e_stalk');return s;}
+const DB=(()=>{try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.slots)){d.slots.length=10;return{slots:Array.from(d.slots,x=>fixSlot(x||null)),mute:!!d.mute};}}catch(e){}return{slots:Array(10).fill(null),mute:false};})();
 let saveOK=true;
 function saveDB(){try{localStorage.setItem(KEY,JSON.stringify(DB));saveOK=true;}catch(e){if(saveOK)toast('⚠️ 這個瀏覽器沒辦法存檔(可能開了私密瀏覽)');saveOK=false;}}
 const G={mode:null,slot:-1,S:null,paused:false,shake:0,time:0};
@@ -90,14 +93,14 @@ const sizeCap=S=>S.stage==='cell'?clamp(.9+S.grown*.008,.9,1.7):clamp(.9+Math.sq
 function tickNeeds(st,dt,f){const S=G.S;
  S.food=Math.max(0,S.food-dt*100/CONFIG.foodTime*(f.dash?1.5:1));
  if(f.water>0)S.water=Math.max(0,S.water-dt*100/CONFIG.waterTime*f.water);else S.water=Math.min(100,S.water+dt*12);
- if(f.dash)S.sta=Math.max(0,S.sta-dt*f.dash);else S.sta=Math.min(100,S.sta+dt*(S.food>0?16:5));
+ if(f.dash)S.sta=Math.max(0,S.sta-dt*f.dash);else S.sta=Math.min(st.staMax,S.sta+dt*(S.food>0?16:5)*st.staMax/100);
  if(f.breath)S.air=Math.min(100,S.air+dt*70);else S.air=Math.max(0,S.air-dt*100/f.air);
  let dm=0,why='';const M=st.hpMax;if(S.food<=0){dm+=M*.02;why='餓死了';}if(S.water<=0){dm+=M*.025;why='渴死了';}if(S.air<=0){dm+=M*.14;why=f.drown||'缺氧死了';}
  if(dm)S.hp-=dm*dt;else if(S.food>25&&S.water>25)S.hp=Math.min(M,S.hp+M*.018*dt);
  return S.hp<=0?why:null;}
 let hudT=0;
 function hud(dt,st){hudT-=dt;if(hudT>0)return;hudT=.12;const S=G.S;
- setBar('hp',S.hp/st.hpMax*100);$('#v_hp').textContent=Math.ceil(Math.max(0,S.hp))+'/'+st.hpMax;setBar('food',S.food);setBar('water',S.water);setBar('sta',S.sta);setBar('air',S.air);
+ setBar('hp',S.hp/st.hpMax*100);$('#v_hp').textContent=Math.ceil(Math.max(0,S.hp))+'/'+st.hpMax;setBar('food',S.food);setBar('water',S.water);setBar('sta',S.sta/st.staMax*100);$('#v_sta').textContent=Math.ceil(S.sta)+'/'+st.staMax;setBar('air',S.air);
  $('#r_air').classList.toggle('hide',S.air>=99.5);$('#dna').textContent=S.pool-calc(S.d).cost;$('#kg').textContent=massTxt(st.mass,S.d);
  const g=goal();$('#goal').innerHTML=g?`🎯 ${g[1]}${g[0]==='grow'?`　<b>${Math.min(100,S.grown/CONFIG.cellGoal*100|0)}%</b>`:''}`:'🌟 所有目標都完成了,自由探索吧!';
  $('#bEvo').classList.toggle('hide',!(S.stage==='cell'&&S.grown>=CONFIG.cellGoal));}

@@ -36,19 +36,19 @@ m_croc:{n:'長吻巨顎',cat:'mouth',st:'a',cost:32,w:2.2,fwd:1,meat:1.1,atk:10,
 m_beak:{n:'鳥喙',cat:'mouth',st:'a',cost:16,w:.4,fwd:1,plant:.9,meat:.6,atk:4,draw(c,k,an){const a=an.bite*.45;c.save();c.rotate(a+.06);F(c,'M-4 -1Q4 9 15 4L4 0Z',k.d,k.o);c.restore();c.save();c.rotate(-a*.6);F(c,'M-6 2C-8 -9 8 -11 20 1Q23 6 20 8Q16 2 -6 2Z',LG(c,0,-8,0,5,k.l,k.m),k.o);E(c,3,-3,1.5,.9,k.o,null,0,-.3);c.restore();}},
 m_trunk:{n:'長鼻子',cat:'mouth',st:'a',cost:24,w:1.4,fwd:1,plant:1.2,atk:2,reach:40,draw(c,k,an){const s=Math.round(Math.sin(an.t*1.6)*4-an.bite*14);E(c,-1,6,8,5,k.bd,k.o);const p=`M-6 -6C14 -12 22 4 ${18+s*.4} 22Q${17+s} 36 ${26+s} 37`;c.lineCap='round';F(c,p,null,k.o,13);F(c,p,null,k.b,10.4);F(c,p,null,k.bl,3);for(let i=0;i<4;i++)F(c,`M${11+i*.8} ${6+i*6}q5 1 9 -1`,null,k.bd,1.2);E(c,28+s,37,2.5,4.8,k.bd,k.o,1);c.lineCap='butt';}},
 /* ---- 眼睛 ---- */
-e_round:{n:'圓圓眼',cat:'eye',st:'ca',cost:5,w:.1,fwd:1,vis:1,draw(c,k,an){if(blinkEye(c,an,7,k))return;E(c,0,0,7,7,'#fff',k.o,1.2);E(c,1.6,.4,4.4,4.6,k.m,k.d,.6);E(c,2,.4,2.6,2.8,'#16121c');E(c,.8,-1.6,1.5,1.5,'#fff');E(c,3.2,1.9,.7,.7,'#fff');}},
+e_round:{n:'圓圓眼',cat:'eye',st:'a',cost:5,w:.1,fwd:1,vis:1,draw(c,k,an){if(blinkEye(c,an,7,k))return;E(c,0,0,7,7,'#fff',k.o,1.2);E(c,1.6,.4,4.4,4.6,k.m,k.d,.6);E(c,2,.4,2.6,2.8,'#16121c');E(c,.8,-1.6,1.5,1.5,'#fff');E(c,3.2,1.9,.7,.7,'#fff');}},
 e_cat:{n:'貓眼',cat:'eye',st:'a',cost:9,w:.1,fwd:1,vis:1.4,draw(c,k,an){if(blinkEye(c,an,7,k))return;F(c,'M-8 1Q-1 -8 8 -2Q4 7 -8 1Z',LG(c,0,-6,0,5,k.l,k.m),k.o,1.5);E(c,1,-.6,1.5,3.8,'#16121c');E(c,-1.2,-2,1.2,1,'#fff');}},
 e_angry:{n:'兇狠眼',cat:'eye',st:'a',cost:9,w:.1,fwd:1,vis:1.2,draw(c,k,an){if(blinkEye(c,an,7,k))return;E(c,0,0,7,6.6,'#fff7d8',k.o,1.2);E(c,2,.6,3.6,3.8,k.m);E(c,2.4,.8,2,2.2,'#16121c');E(c,1.2,-.4,1,1,'#fff');F(c,'M-9 -8Q4 -8 9 1L8 -5Q2 -11 -8 -10Z',k.bd,k.o,1);}},
 e_sleep:{n:'愛睏眼',cat:'eye',st:'a',cost:6,w:.1,fwd:1,vis:.9,draw(c,k,an){if(blinkEye(c,an,7,k))return;E(c,0,0,7.4,7,'#fff',k.o,1.2);E(c,1.4,1.8,4,4,k.m);E(c,1.6,2,2.4,2.4,'#16121c');E(c,.4,.6,1.2,1.2,'#fff');F(c,'M-7.6 .4C-8 -10 8 -10 7.6 .4Q0 -2 -7.6 .4Z',k.b,k.o,1);F(c,'M-6 -4l-4 -2M-2 -7l-2 -4',null,k.o,1);}},
-e_stalk:{n:'長柄眼',cat:'eye',st:'ca',cost:12,w:.3,vis:1.6,draw(c,k,an){const s=Math.round(Math.sin(an.t*2+1)*8)/4;c.lineCap='round';const p=`M-2 0Q10 ${-s} 18 ${s}`;F(c,p,null,k.o,7);F(c,p,null,k.b,4.8);E(c,21,s,7,7,'#fff',k.o,1.2);E(c,22,s+2,4.2,4,k.m);E(c,22.4,s+2.4,2.4,2.3,'#16121c');E(c,23,s,1.2,1.2,'#fff');c.lineCap='butt';}},
+e_stalk:{n:'長柄眼',cat:'eye',st:'a',cost:12,w:.3,vis:1.6,draw(c,k,an){const s=Math.round(Math.sin(an.t*2+1)*8)/4;c.lineCap='round';const p=`M-2 0Q10 ${-s} 18 ${s}`;F(c,p,null,k.o,7);F(c,p,null,k.b,4.8);E(c,21,s,7,7,'#fff',k.o,1.2);E(c,22,s+2,4.2,4,k.m);E(c,22.4,s+2.4,2.4,2.3,'#16121c');E(c,23,s,1.2,1.2,'#fff');c.lineCap='butt';}},
 e_bug:{n:'複眼',cat:'eye',st:'a',cost:14,w:.2,fwd:1,vis:1.9,draw(c,k){E(c,0,0,9,10,LG(c,-5,-9,5,9,k.l,k.d),k.o,1.3,.2);for(let y=-6;y<=6;y+=4)for(let x=-6;x<=6;x+=4)if(x*x/60+y*y/75<.8)E(c,x,y,1.5,1.5,'rgba(22,18,28,.35)');E(c,-3,-5,2.6,1.7,'rgba(255,255,255,.75)',null,0,-.5);}},
 /* ---- 呼吸 ---- */
 b_gill:{n:'鰓',cat:'breath',st:'a',cost:8,w:.2,fwd:1,gill:1,desc:'在水裡呼吸,上岸會缺氧',draw(c,k,an){const o=Math.round(4+Math.sin(an.t*3)*3)/4;for(let i=0;i<3;i++)F(c,`M${-i*5+4} -9Q${-i*5-4-o} 0 ${-i*5+4} 9Q${-i*5+1} 0 ${-i*5+4} -9Z`,'#a83a4e',k.o,1);}},
-b_lung:{n:'肺(鼻孔)',cat:'breath',st:'a',cost:20,w:.8,fwd:1,lung:1,desc:'呼吸空氣,在水裡要浮上來換氣',draw(c,k,an){const o=.4*Math.sin(an.t*2);E(c,-3,0,2.3+o,1.7+o*.6,'#2b1a22',k.bd,1,-.5);E(c,3.4,-1,2.3+o,1.7+o*.6,'#2b1a22',k.bd,1,-.5);}},
+b_lung:{n:'肺(鼻孔)',cat:'breath',st:'a',cost:20,w:.8,fwd:1,lung:1,sta:8,desc:'呼吸空氣,在水裡要浮上來換氣',draw(c,k,an){const o=.4*Math.sin(an.t*2);E(c,-3,0,2.3+o,1.7+o*.6,'#2b1a22',k.bd,1,-.5);E(c,3.4,-1,2.3+o,1.7+o*.6,'#2b1a22',k.bd,1,-.5);}},
 b_blow:{n:'噴氣孔',cat:'breath',st:'a',cost:38,w:1.2,lung:1,air:1.5,desc:'像鯨魚:呼吸空氣,憋氣時間多 1.5 倍',draw(c,k){E(c,0,0,2.4,6.5,k.bd,k.o,1);E(c,.6,0,1.3,4,'#22141c');}},
 /* ---- 移動 ---- */
 l_paw:{n:'肉掌腿',cat:'move',st:'a',cost:14,w:2,leg:1,far:1,len:58,th:8,tl:4.6,foot:'paw',walk:1,jump:.5},
-l_hoof:{n:'蹄腿',cat:'move',st:'a',cost:20,w:1.8,leg:1,far:1,len:70,th:7.5,tl:3.4,foot:'hoof',walk:1.4,jump:.6},
+l_hoof:{n:'蹄腿',cat:'move',st:'a',cost:20,w:1.8,leg:1,far:1,len:70,sta:5,th:7.5,tl:3.4,foot:'hoof',walk:1.4,jump:.6},
 l_claw:{n:'利爪腿',cat:'move',st:'a',cost:24,w:2.2,leg:1,far:1,len:62,th:9.5,tl:4,foot:'claw',walk:1.2,jump:.7,atk:2},
 l_frog:{n:'蹼腿',cat:'move',st:'a',cost:20,w:1.6,leg:1,far:1,len:50,th:8,tl:4,foot:'web',walk:.8,swim:.6,jump:1,desc:'走路、游泳都可以'},
 l_bug:{n:'昆蟲腿',cat:'move',st:'a',cost:12,w:.8,leg:1,far:1,len:54,th:4,tl:2.4,foot:'bug',walk:.7,jump:.5},
@@ -73,6 +73,11 @@ a_plate:{n:'背板',cat:'armor',st:'a',cost:12,w:1.4,back:1,arm:.7,draw(c,k){F(c
 a_scute:{n:'甲片',cat:'armor',st:'a',cost:10,w:1.6,fwd:1,arm:.8,draw(c,k){F(c,'M-11 0L-5 -9H6L12 0L6 9H-5Z',LG(c,-8,-9,8,9,k.l,k.d),k.o,1.4);F(c,'M-6 0L-3 -5H4L7 0L4 5H-3Z',null,k.l,1);}},
 a_shell:{n:'硬殼',cat:'armor',st:'a',cost:45,w:9,arm:2.6,draw(c,k){F(c,'M-12 -46C8 -44 28 -24 30 0C28 24 8 44 -12 46Q-4 0 -12 -46Z',LG(c,28,0,-10,0,k.l,k.d),k.o,1.6);F(c,'M15 -11L23 0L15 12L2 8V-8ZM15 -11L17 -27M23 0H30M15 12L17 28M2 8L-8 22M2 -8L-8 -22',null,k.o,1.4);}},
 a_quill:{n:'刺毛',cat:'armor',st:'a',cost:20,w:.9,back:1,arm:.3,thorn:4,desc:'咬你的敵人會很痛',draw(c,k){for(let i=-4;i<=4;i++)F(c,`M-3 ${i*2.4-1.4}L${26-Math.abs(i)*1.6} ${i*5-6}L-3 ${i*2.4+1.4}Z`,i%2?k.m:k.l,k.o,.8);}},
+/* ---- 體力 ---- */
+p_heart:{n:'強力心臟',cat:'power',st:'a',cost:30,w:1,fwd:1,sta:50,desc:'體力變多很多',draw(c,k,an){const b=1+Math.max(0,Math.sin(an.t*6))*.13;c.scale(b,b);F(c,'M0 11C-16 0 -13 -11 -6 -11C-2 -11 0 -8 0 -6C0 -8 2 -11 6 -11C13 -11 16 0 0 11Z',LG(c,0,-11,0,11,'#ff8a98','#d02848'),'#6e1226',1.6);F(c,'M-7 -7Q-10 -4 -8 0',null,'rgba(255,255,255,.75)',2);}},
+p_hump:{n:'駝峰',cat:'power',st:'a',cost:20,w:3.5,back:1,sta:35,desc:'存著脂肪,體力變多',draw(c,k){F(c,'M-9 -27C4 -24 10 -15 20 -8Q27 0 20 8C10 15 4 24 -9 27Z',LG(c,20,0,-8,0,k.bl,k.b),k.o,1.5);F(c,'M19 -7l7 -3 -2 6 6 2 -6 3 1 6 -6 -4',k.bd,k.o,.8);}},
+c_mito:{n:'粒線體',cat:'power',st:'c',cost:12,w:.5,fwd:1,sta:30,desc:'製造能量,體力變多',draw(c,k,an){mito(c,0,0,.62,Math.sin(an.t)*.15);}},
+c_fat:{n:'油滴',cat:'power',st:'c',cost:7,w:.5,fwd:1,sta:15,desc:'存著能量,體力變多',draw(c){for(const[x,y,q]of[[-4,-2,6.5],[5,-4,4.5],[3,5,5]]){E(c,x,y,q,q,LG(c,x,y-q,x,y+q,'#fff6b0','#f2b92e'),'#9a6a10',1.1);E(c,x-q*.3,y-q*.35,q*.28,q*.22,'#fff');}}},
 /* ---- 裝飾 ---- */
 d_ear:{n:'圓耳朵',cat:'deco',st:'a',cost:4,w:.2,far:1,draw(c,k){E(c,9,0,11,10,k.b,k.o);E(c,9,1,7,6.4,k.l);}},
 d_eart:{n:'貓耳朵',cat:'deco',st:'a',cost:4,w:.2,far:1,draw(c,k){F(c,'M-4 -10Q12 -9 25 0Q10 10 -4 9Z',k.b,k.o);F(c,'M1 -5Q11 -5 19 0Q10 6 1 5Z',k.l);}},
@@ -90,7 +95,8 @@ d_star:{n:'星星',cat:'deco',st:'ca',cost:3,w:.1,fwd:1,draw(c,k){star(c,0,0,9,k
 d_bow:{n:'蝴蝶結',cat:'deco',st:'ca',cost:4,w:.1,fwd:1,draw(c,k){F(c,'M0 0C-6 -12 -16 -10 -15 0C-16 10 -6 10 0 0ZM0 0C6 -12 16 -10 15 0C16 10 6 10 0 0Z',k.m,k.o);E(c,0,0,3.6,4,k.l,k.o,1);}},
 d_crown:{n:'皇冠',cat:'deco',st:'ca',cost:15,w:.5,draw(c,k){F(c,'M-2 -12L16 -15L9 -6L20 0L9 6L16 15L-2 12Z',LG(c,0,-12,0,12,'#ffe98a','#e09a1c'),'#7a4c0a',1.3);E(c,3,0,2.6,2.6,k.m,'#7a4c0a',.8);E(c,3,-7,1.6,1.6,'#fff');E(c,3,7,1.6,1.6,'#fff');}},
 c_pearl:{n:'珍珠',cat:'deco',st:'ca',cost:4,w:.2,fwd:1,draw(c,k){const g=c.createRadialGradient(-2,-3,1,0,0,7);g.addColorStop(0,'#fff');g.addColorStop(1,k.l);E(c,0,0,6.5,6.5,g,k.d,1);}},
-/* ---- 細胞 ---- */
+/* ---- 細胞(真的細胞沒有眼睛,有些有感光的「眼點」) ---- */
+c_spot:{n:'眼點',cat:'eye',st:'c',cost:5,w:.1,fwd:1,vis:1,desc:'感覺光線,看得更遠更清楚',draw(c){E(c,0,0,6,4.6,LG(c,0,-5,0,5,'#ff8050','#b81e1e'),'#5e0c0c',1.1);for(const[x,y]of[[-2.6,-.6],[.6,1.4],[2.4,-1.2]])E(c,x,y,1.1,1,'#ffc08a');}},
 c_filter:{n:'濾食口',cat:'mouth',st:'c',cost:5,w:.5,fwd:1,plant:1,atk:.5,draw(c,k,an){const w=Math.round(Math.sin(an.t*9)*2);F(c,'M-8 -10Q8 -13 10 0Q8 13 -8 10Q0 0 -8 -10Z',LG(c,-6,0,10,0,k.m,k.l),k.o);for(let i=-3;i<=3;i++)F(c,`M${8-Math.abs(i)} ${i*3}q5 ${i+w} 10 ${i*1.5+w}`,null,k.l,1.6);E(c,4,0,2.6,5+an.bite*2,'#571f3c');}},
 c_jaw:{n:'大顎',cat:'mouth',st:'c',cost:10,w:.8,fwd:1,meat:1,atk:4,draw(c,k,an){const a=.18+an.bite*.4+Math.sin(an.t*3)*.06;for(const s of[-1,1]){c.save();c.scale(1,s);c.rotate(a);F(c,'M-6 2C4 16 20 14 25 1Q16 5 10 2L8 6L5 1Z',LG(c,0,0,22,8,k.m,k.l),k.o);c.restore();}}},
 c_prob:{n:'吸管口',cat:'mouth',st:'c',cost:15,w:.6,fwd:1,plant:.8,meat:.8,atk:3,draw(c,k,an){const l=Math.round(22+an.bite*9);F(c,`M-5 -7Q8 -4 ${l} -2V2Q8 4 -5 7Z`,LG(c,0,-6,0,6,k.l,k.m),k.o);F(c,'M3 -4v8M9 -3v6',null,k.d,1.2);E(c,l,0,2,3,'#571f3c',k.o,1);}},
@@ -105,4 +111,4 @@ c_tent:{n:'觸手',cat:'deco',st:'c',cost:5,w:.3,back:1,draw(c,k,an){c.lineCap='
 c_fan:{n:'薄紗',cat:'deco',st:'c',cost:6,w:.2,back:1,draw(c,k,an){const s=Math.round(Math.sin(an.t*2)*6)/2;F(c,`M-5 -9C12 -24 30 ${-18+s} 32 ${-6+s}Q24 ${s} 32 ${7+s}C30 18 12 24 -5 9Z`,rgba(k.m,.5),k.l,1.2);F(c,`M0 -5Q14 -12 27 ${-9+s}M0 0H24M0 5Q14 12 27 ${9+s}`,null,rgba(k.l,.7),1);}},
 };
 for(const id in PARTS)PARTS[id].id=id;
-const CATS=[['mouth','嘴巴','👄'],['eye','眼睛','👁️'],['breath','呼吸','🫁'],['move','移動','🦵'],['weapon','武器','⚔️'],['armor','防禦','🛡️'],['deco','裝飾','🎀']];
+const CATS=[['mouth','嘴巴','👄'],['eye','眼睛','👁️'],['breath','呼吸','🫁'],['move','移動','🦵'],['weapon','武器','⚔️'],['armor','防禦','🛡️'],['power','體力','⚡'],['deco','裝飾','🎀']];

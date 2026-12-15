@@ -34,7 +34,7 @@ canvas#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 .row{display:grid;grid-template-columns:24px 1fr;align-items:center;font-size:15px;position:relative}.bar{height:15px;border-radius:8px;background:rgba(255,255,255,.14);overflow:hidden}.bar i{display:block;height:100%;transform-origin:left;border-radius:8px}
 .row.low .bar{animation:lo .6s infinite alternate}@keyframes lo{to{box-shadow:0 0 0 2.5px #ff5d6c}}
 #b_hp i{background:linear-gradient(#ff8896,#e2334e)}#b_food i{background:linear-gradient(#ffc266,#ee8420)}#b_water i{background:linear-gradient(#7fd8ff,#2a8fe6)}#b_sta i{background:linear-gradient(#f6f08a,#cfae1c)}#b_air i{background:linear-gradient(#f2fdff,#9fd6ea)}
-#v_hp{position:absolute;right:8px;font-size:11px;font-weight:800;text-shadow:0 1px 2px #000}
+#v_hp,#v_sta{position:absolute;right:8px;font-size:11px;font-weight:800;text-shadow:0 1px 2px #000}
 .chips2{display:flex;justify-content:space-between;font-weight:800;font-size:15px;padding-top:2px}
 [data-stage=pro] .np{display:none!important}
 #goal{position:absolute;left:50%;top:calc(var(--st) + 12px);transform:translateX(-50%);background:var(--pan);border-radius:16px;padding:8px 16px;font-size:14.5px;max-width:min(44vw,430px);text-align:center;line-height:1.35}
@@ -53,7 +53,7 @@ canvas#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 #edL{position:absolute;left:0;top:0;bottom:0;width:calc(296px + var(--sl));padding:calc(var(--st) + 10px) 8px calc(var(--sb) + 8px) calc(var(--sl) + 8px);background:var(--pan);display:flex;gap:8px}
 #edTabs{display:flex;flex-direction:column;gap:5px;width:62px;overflow:auto;touch-action:pan-y;flex:none}#edTabs button{background:rgba(255,255,255,.08);border-radius:13px;font-size:12px;padding:6px 0;font-weight:700;flex:1 0 50px;max-height:72px}#edTabs span{display:block;font-size:21px;line-height:1.15}#edTabs .on{background:var(--go);color:#03281f}
 #edPanel{flex:1;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding-right:2px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px}.item{background:rgba(255,255,255,.1);border-radius:15px;text-align:center;font-size:12.5px;font-weight:700;padding:4px 2px 7px;touch-action:pan-y;line-height:1.35}.item canvas{width:76px;height:76px;pointer-events:none}.item b{color:#8ff7d2;font-size:12px}.item.no{opacity:.38}.item:active{background:rgba(255,255,255,.22)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px}.item{background:rgba(255,255,255,.1);border-radius:15px;text-align:center;font-size:12.5px;font-weight:700;padding:4px 2px 7px;touch-action:pan-y;line-height:1.35}.item canvas{width:76px;height:76px;pointer-events:none}.item b{color:#8ff7d2;font-size:12px}.pw{color:#f6e27a;font-size:12px}.item.no{opacity:.38}.item:active{background:rgba(255,255,255,.22)}
 .sl{display:grid;grid-template-columns:1fr auto;font-weight:700;margin-bottom:16px;font-size:14.5px}input[type=range]{width:100%;grid-column:1/3;height:34px;accent-color:var(--go);touch-action:none}
 .chips{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}.chips button{background:rgba(255,255,255,.1);border-radius:12px;padding:9px 4px;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px}.chips i{width:20px;height:20px;border-radius:50%;border:2px solid #fff}.chips .on{outline:3px solid var(--go)}
 .pal{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}.pal button{aspect-ratio:1;border-radius:9px;border:1.5px solid rgba(255,255,255,.25)}.pal .on{outline:3px solid #fff}
@@ -78,7 +78,7 @@ canvas#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
   <div class="row np">❤️<div class="bar" id="b_hp"><i></i></div><span id="v_hp"></span></div>
   <div class="row np">🍖<div class="bar" id="b_food"><i></i></div></div>
   <div class="row np">💧<div class="bar" id="b_water"><i></i></div></div>
-  <div class="row">⚡<div class="bar" id="b_sta"><i></i></div></div>
+  <div class="row">⚡<div class="bar" id="b_sta"><i></i></div><span id="v_sta" class="np"></span></div>
   <div class="row np" id="r_air">🫧<div class="bar" id="b_air"><i></i></div></div>
   <div class="chips2 np"><span>🧬 <span id="dna">0</span></span><span>⚖️ <span id="kg"></span></span></div>
  </div>
@@ -101,6 +101,6 @@ canvas#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 </div>
 <div id="dlg" class="hide"><div class="scroll"><h2></h2><div class="body"></div><div class="foot"></div></div></div>
 <div id="toast" role="status"></div>
-<script src="js/parts.js?v=2"></script><script src="js/body.js?v=2"></script><script src="js/core.js?v=2"></script><script src="js/cell.js?v=2"></script><script src="js/animal.js?v=2"></script><script src="js/editor.js?v=2"></script><script src="js/main.js?v=2"></script>
+<script src="js/parts.js?v=3"></script><script src="js/body.js?v=3"></script><script src="js/core.js?v=3"></script><script src="js/cell.js?v=3"></script><script src="js/animal.js?v=3"></script><script src="js/editor.js?v=3"></script><script src="js/main.js?v=3"></script>
 </body>
 </html>

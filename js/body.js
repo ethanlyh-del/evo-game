@@ -100,6 +100,17 @@ function drawAnimal(c,d,an,hit){
  for(const p of fr)drawPart(c,d,p,g,an,false);
  return g;}
 
+/* 真核細胞:細胞核+核仁、內質網、高基氏體、粒線體 */
+function organelles(c,d,an,q,w,S){
+ const n=q(.45+w(4)*.4,w(1)),nr=Math.min(13*S,n.r*.48);c.lineCap='round';
+ for(let i=0;i<3;i++){const R=nr*(1.36+i*.27);c.beginPath();for(let k=0;k<=18;k++){const a=1.9+k/18*2.7,z=R+Math.sin(k*1.5+i*2+an.t*.8)*nr*.06;c.lineTo(n.x+Math.cos(a)*z,n.y+Math.sin(a)*z);}c.strokeStyle='#2f7d5c';c.lineWidth=3.1*S;c.stroke();c.strokeStyle='#8fdcae';c.lineWidth=1.7*S;c.stroke();}
+ const g=q(.74+w(2)*.3,.42);c.save();c.translate(g.x,g.y);c.rotate(.5);for(let i=0;i<4;i++){const l=(9-i*1.3)*S,y=(i*3.1-5)*S;c.beginPath();c.moveTo(-l,y);c.quadraticCurveTo(0,y+3.4*S,l,y);c.strokeStyle='#7d2464';c.lineWidth=2.8*S;c.stroke();c.strokeStyle='#e58ac6';c.lineWidth=1.5*S;c.stroke();}E(c,11*S,-3*S,1.7*S,1.7*S,'#e58ac6');E(c,-10*S,3*S,1.4*S,1.4*S,'#e58ac6');c.restore();c.lineCap='butt';
+ for(const[t,v,a]of[[.73,-.48,.35],[.2,.46,2.4]]){const p=q(t+w(t*9)*.5,v);mito(c,p.x,p.y,.46*S,a+Math.sin(an.t*.5+t*9)*.2);}
+ const ng=c.createRadialGradient(n.x-nr*.3,n.y-nr*.3,nr*.1,n.x,n.y,nr);ng.addColorStop(0,shade(d.c3,.45));ng.addColorStop(1,shade(d.c3,-.1));E(c,n.x,n.y,nr,nr,ng,shade(d.c3,-.45),2.6*S);c.setLineDash([3*S,2*S]);E(c,n.x,n.y,nr,nr,null,shade(d.c3,.35),1*S);c.setLineDash([]);
+ const kx=n.x+nr*.22,ky=n.y+nr*.2;E(c,kx,ky,nr*.36,nr*.36,shade(d.c3,-.5));E(c,kx-nr*.1,ky-nr*.1,nr*.12,nr*.12,shade(d.c3,0));}
+/* 原核細胞:一團捲捲的 DNA(擬核) */
+function nucleoid(c,d,an,q,S){const n=q(.5,0),R=n.r;c.beginPath();for(let i=0;i<=90;i++){const a=i/90*TAU,x=Math.cos(a)*R*(1.05+.26*Math.sin(a*7+an.t*.5)),y=Math.sin(a)*R*(.36+.2*Math.sin(a*5+an.t*.4));c.lineTo(n.x+x,n.y+y);}c.closePath();c.fillStyle=rgba(shade(d.c3,.55),.45);c.fill();c.lineJoin='round';c.strokeStyle=shade(d.c3,-.1);c.lineWidth=2.6*S;c.stroke();
+ c.beginPath();for(let i=0;i<=70;i++){const u=i/70*2-1;c.lineTo(n.x+u*R*.95+Math.cos(i*.9)*R*.1,n.y+Math.sin(i*.75)*R*.24);}c.strokeStyle=shade(d.c3,.3);c.lineWidth=1.7*S;c.stroke();}
 /* ===== 畫細胞(俯視,面向右,零件左右對稱) ===== */
 const mirror=p=>({...p,v:-p.v,rot:-(p.rot||0)});
 function drawCellBody(c,d,an,hit){
@@ -107,25 +118,25 @@ function drawCellBody(c,d,an,hit){
  for(const p of d.parts){const P=PARTS[p.id];if(P)(P.back?backs:fr).push(p);}
  const both=p=>{if(Math.abs(p.v)<.15){drawPart(c,d,{...p,v:0},g,an);return;}drawPart(c,d,p,g,an);drawPart(c,d,mirror(p),g,an);};
  backs.forEach(both);
- const B=bodyPath(g);c.strokeStyle=shade(d.c1,-.45);c.lineWidth=5*S;c.stroke(B);
+ const B=bodyPath(g);if(!d.mito){/* 莢膜與細胞壁 */c.lineJoin='round';c.strokeStyle=rgba(d.c1,.35);c.lineWidth=15*S;c.stroke(B);c.strokeStyle=shade(d.c1,.25);c.lineWidth=9*S;c.stroke(B);}
+ c.strokeStyle=shade(d.c1,-.45);c.lineWidth=5*S;c.stroke(B);
  const R=Math.max(b.r,b.b),gr=c.createRadialGradient(-R*.15,-R*.2,R*.05,0,0,R*1.05);
  gr.addColorStop(0,rgba(shade(d.c2,.35),.96));gr.addColorStop(.45,rgba(d.c2,.93));gr.addColorStop(1,rgba(d.c1,.97));c.fillStyle=gr;c.fill(B);
  c.save();c.clip(B);if(d.pat!=='none'){c.globalAlpha=.8;drawPattern(c,d,g);c.globalAlpha=1;}
  const q=(t,v)=>place(g,t,v),w=i=>Math.sin(an.t*1.3+i)*.05;
- for(let i=0;i<9;i++){const p=q(.1+i*.09+w(i),-.7+hash(i+3)*1.4+w(i*2));E(c,p.x,p.y,2.6*S,2.6*S,'rgba(255,255,255,.28)','rgba(255,255,255,.35)',.8*S);}
- if(d.mito)for(let i=0;i<2;i++){const p=q(.66-i*.42+w(i),i?.4:-.4);mito(c,p.x,p.y,.5*S,an.t*.3+i*2);}
- const n=q(.42+w(4),w(1)*2),nr=Math.min(13*S,n.r*.5),ng=c.createRadialGradient(n.x-nr*.3,n.y-nr*.3,nr*.1,n.x,n.y,nr);
- ng.addColorStop(0,shade(d.c3,.4));ng.addColorStop(1,shade(d.c3,-.2));E(c,n.x,n.y,nr,nr,ng,shade(d.c3,-.45),1.4*S);E(c,n.x+nr*.2,n.y+nr*.2,nr*.35,nr*.35,shade(d.c3,-.5));
+ /* 核糖體 */
+ for(let i=0;i<26;i++){const p=q(.04+i/27+w(i)*.3,-.86+hash(i+3)*1.72);E(c,p.x,p.y,1.5*S,1.5*S,rgba(shade(d.c1,-.35),.55));}
+ if(d.mito)organelles(c,d,an,q,w,S);else nucleoid(c,d,an,q,S);
  if(hit>0){c.fillStyle=`rgba(255,50,50,${hit*.6})`;c.fillRect(b.l-5,b.t-5,b.r-b.l+10,b.b-b.t+10);}
  c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=4*S;c.stroke(B);c.restore();
  const h=q(.5,-.66);E(c,h.x,h.y,(b.r-b.l)*.17,h.r*.1,'rgba(255,255,255,.55)',null,0,h.a);
  fr.forEach(both);return g;}
 /* 粒線體的祖先:會呼吸的細胞 */
-function mito(c,x,y,s,a){c.save();c.translate(x,y);c.rotate(a);c.scale(s,s);E(c,0,0,21,11.5,LG(c,0,-11,0,11,'#ffcf7a','#f07a2c'),'#8c3510',2);F(c,'M-15 -5Q-12 7 -9 5T-5 -5T-1 5T4 -6T8 5T13 -4',null,'#a8401a',2.2);E(c,-6,-6.5,7,2,'rgba(255,255,255,.55)');c.restore();}
+function mito(c,x,y,s,a){c.save();c.translate(x,y);c.rotate(a);c.scale(s,s);E(c,0,0,21,11.5,LG(c,0,-11,0,11,'#ffcf7a','#f07a2c'),'#8c3510',2);F(c,'M-16 0C-15 -8 -12 -9 -11 0S-7 10 -5.5 0S-2 -11 0 0S4 10 5.5 0S9 -9 11 0S15 6 16 0',null,'#a8401a',2.2);E(c,-6,-6.5,7,2,'rgba(255,255,255,.55)');c.restore();}
 const drawAny=(c,d,an,hit)=>d.stage==='cell'?drawCellBody(c,d,an,hit):drawAnimal(c,d,an,hit);
 
 /* ===== 能力計算:越大、零件越多 → 越重 → 血越多、跑越慢 ===== */
-const SUMS=['atk','swim','walk','jump','fly','arm','thorn','venom','light','jet','elec','photo','vis'];
+const SUMS=['atk','swim','walk','jump','fly','arm','thorn','venom','light','jet','elec','photo','vis','sta'];
 function calc(d){
  const s={plant:0,meat:0,gill:0,lung:0,air:1,reach:0,legs:0,cost:0};for(const k of SUMS)s[k]=0;
  let pm=0;const cell=d.stage==='cell',S=d.size;
@@ -141,6 +152,7 @@ function calc(d){
  s.walkV=290*(.2+.95*sat(s.walk,1.7))*slow;
  s.jumpV=(380+330*sat(s.jump,1.2))*Math.pow(rel,-.05);
  s.dmg=(3+s.atk*1.15)*Math.pow(rel,.27);
+ s.staMax=Math.round(100+s.sta);
  s.def=1/(1+s.arm*.28);
  s.canFly=s.fly>0&&s.fly*70>s.mass;
  s.airMax=(22+Math.min(45,Math.pow(s.mass,.6)))*s.air;
@@ -149,6 +161,8 @@ function kindName(s,d){if(d.stage==='cell')return'細胞';if(s.gill&&s.lung)retu
 
 /* ===== 初始造型 ===== */
 const PT=(id,t,v,s=1,rot=0,x)=>({id,t,v,s,rot,...x});
-function starterCell(c){return{stage:'cell',size:.8,len:.8,wid:1,r:[14,22,27,28,27,23,15],b:[0,0,0,0,0,0,0],c1:'#4d8fd6',c2:'#a9e0f5',c3:'#7a4fc0',c4:'#ff9a5c',pat:'none',mito:1,parts:[PT('c_filter',1,0),PT('e_round',.84,.5,.9),PT('c_flag',0,0)],...c};}
+/* 開頭的厭氧細胞:原核細胞,沒有細胞核 */
+const PRO_D={stage:'cell',size:.62,len:.95,wid:.82,r:[22,26,27,27,27,26,22],b:[0,0,0,0,0,0,0],c1:'#7a58b8',c2:'#cdb6f2',c3:'#3e2a75',c4:'#e8a0d8',pat:'none',parts:[PT('c_flag',0,0)]};
+function starterCell(c){return{stage:'cell',size:.8,len:.8,wid:1,r:[14,22,27,28,27,23,15],b:[0,0,0,0,0,0,0],c1:'#4d8fd6',c2:'#a9e0f5',c3:'#7a4fc0',c4:'#ff9a5c',pat:'none',mito:1,parts:[PT('c_filter',1,0),PT('c_flag',0,0)],...c};}
 function starterFish(o,diet){const m=diet==='meat'?'m_carn':diet==='both'?'m_omni':'m_herb';
  return{stage:'animal',size:.8,len:1,wid:1,r:[4,9,16,21,21,18,13],b:[0,0,0,0,0,0,0],c1:o.c1,c2:o.c2,c3:o.c3,c4:o.c4,pat:o.pat==='none'?'grad':o.pat,parts:[PT(m,1,.2,.9),PT('e_round',.9,-.35,.95),PT('b_gill',.72,0,.9),PT('f_side',.58,.45),PT('f_back',.5,-1),PT('f_tail',0,0)]};}
