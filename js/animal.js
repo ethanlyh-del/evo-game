@@ -98,8 +98,6 @@ function SFXat(e,s){if(e.pl)SFX[s]();}
 const Ani={id:'animal',
  start(){const S=G.S;this.drops=[];this.es=[];FX=[];this.dead=0;this.cdA=0;this.sg=0;
   this.p=new Ent({n:S.name,d:S.d},S.x==null?6500:S.x,S.y==null?200:S.y);this.p.pl=1;this.p.inv=3;this.auto=1;this.p.auto=1;this.fit();this.fosOK=new Set(S.fos);
-  this.friends=DB.slots.map((s,i)=>s&&i!==G.slot&&s.stage==='animal'&&s.d?{n:s.name,d:s.d,st:calc(s.d),mine:1}:null).filter(Boolean);
-  for(const f of this.friends){const s=f.st;f.ai=s.meat>.8?'hunt':s.atk>7?'brave':'shy';f.w=2.2;if(s.canFly&&s.lung){f.hab='air';f.x=[8700,17000];}else if(s.lung&&s.legs){f.hab='land';f.x=[8900,17000];}else if(s.gill||s.swim>0&&s.lung){f.hab='sea';f.x=[2600,7800];}else{f.hab='land';f.x=[8900,15000];}f.st=s;}
   this.z=this.zoom();this.cam={x:this.p.x,y:this.p.y};for(let i=0;i<16;i++)this.spawn(true);},
  store(){if(this.dead>0)return;G.S.x=this.p.x;G.S.y=this.p.y;},
  refit(){const S=G.S,k=S.hp/this.p.st.hpMax;this.p.d=S.d;this.p.st=calc(S.d);this.p.shape();this.p.inv=3;S.hp=k*this.p.st.hpMax;this.fit();},
@@ -108,10 +106,10 @@ const Ani={id:'animal',
   p.y=Math.min(p.y,ground(p.x)-p.G);p.gnd=false;if(this.cam)this.cam={x:p.x,y:p.y};},
  zoom(){const p=this.p,e=Math.max(60,p.hw+p.rad);return clamp(Math.min(VW,VH*1.4)/1000,.55,1.4)*Math.pow(66/e,.5);},
  spawn(near){const p=this.p,hw=VW/2/this.z,g=G.S.grown;const side=Math.random()<.5?-1:1,x=clamp(p.x+side*(near?rand(350,hw*1.8):rand(hw+260,hw*1.8+300)),120,WX-120);if(Math.abs(x-p.x)<(near?320:hw+160))return;
-  const wl=wlev(x),inS=x<SHORE&&wl===0&&ground(x)>170,inL=x>SHORE&&wl!=null&&ground(x)-wl>120,L=SP.concat(this.friends).filter(s=>x>=s.x[0]&&x<=s.x[1]&&!(s.min>g)&&(s.hab==='sea'?inS:s.hab==='lake'?inL:wl==null));if(!L.length)return;
+  const wl=wlev(x),inS=x<SHORE&&wl===0&&ground(x)>170,inL=x>SHORE&&wl!=null&&ground(x)-wl>120,L=SP.filter(s=>x>=s.x[0]&&x<=s.x[1]&&!(s.min>g)&&(s.hab==='sea'?inS:s.hab==='lake'?inL:wl==null));if(!L.length)return;
   let t=0;for(const s of L)t+=s.w;t*=Math.random();let s=L[0];for(const q of L){t-=q.w;if(t<=0){s=q;break;}}
   /* 新手期附近的掠食者少一點 */if(s.ai==='hunt'&&this.es.filter(e=>e.sp.ai==='hunt').length>=(g<80?1:g<250?2:4))return;
-  if(this.es.filter(e=>e.sp===s).length>=(s.mine?1:s.ai==='hunt'||s.st.mass>150?2:5))return;
+  if(this.es.filter(e=>e.sp===s).length>=(s.ai==='hunt'||s.st.mass>150?2:5))return;
   const n=1+(s.grp?Math.random()*(s.grp+1)|0:0);for(let i=0;i<n;i++){const X=clamp(x+i*rand(40,90),120,WX-120),w=wlev(X);if((s.hab==='sea'||s.hab==='lake')&&(w==null||ground(X)-w<90))continue;const e=new Ent(s,X,0);const gy=ground(X);
    e.y=s.hab==='sea'||s.hab==='lake'?(s.floor?gy-e.G:clamp(near||Math.random()<.5?rand(w+50,gy-e.G-10):p.y+rand(-400,400),w+40,gy-e.G-10)):s.hab==='air'?gy-rand(160,420):gy-e.G;e.hy=e.y;this.es.push(e);}},
  drop(x,y,k,n,sp){for(let i=0;i<n;i++)this.drops.push({x:x+rand(-sp,sp),y:y+rand(-sp/2,sp/4),k,vx:rand(-70,70),vy:rand(-150,-20),t:75,a:rand(0,TAU),amt:1});},
@@ -165,7 +163,7 @@ const Ani={id:'animal',
    let ix=0,iy=0,fast=false,jump=false;
    if(T){const dx=T.x-e.x,dy=T.y-e.y,m=Math.hypot(dx,dy)||1,q=mode==='flee'?-1:1;ix=dx/m*q;iy=dy/m*q;if(!water&&Math.abs(dx)>e.hw*.5)ix=Math.sign(dx)*q;fast=mode==='flee'?d<260:m>180;
     if(mode==='hunt'){e.chase+=dt;if(e.chase>6.5){e.chase=0;e.rest=rand(8,15);e.mad=0;e.foe=null;e.tg=null;}if(m<e.hw*.55+T.rad+26){ix*=.15;if(e.cd<=0&&e.st.canAtk){e.cd=1.15;e.an.bite=1;if(T===p)this.hurtP(e.st.dmg*lerp(.34,.58,clamp(G.S.grown/300,0,1)),e);else{this.hurt(T,e.st.dmg*.9,e);if(T.gone){e.rest=rand(8,14);e.tg=null;}}}}}}
-   else{if(e.t<0){e.t=rand(2,5);const a=rand(0,TAU);e.ix=Math.random()<.35?0:Math.cos(a)<0?-.45:.45;e.iy=Math.sin(a)*.3;if(s.mine&&d<600)e.ix=Math.sign(p.x-e.x)*.4;}ix=e.ix;iy=e.iy;}
+   else{if(e.t<0){e.t=rand(2,5);const a=rand(0,TAU);e.ix=Math.random()<.35?0:Math.cos(a)<0?-.45:.45;e.iy=Math.sin(a)*.3;}ix=e.ix;iy=e.iy;}
    /* 待在自己的環境 */
    const nx=e.x+Math.sign(ix||e.face)*(e.hw+50),w2=wlev(nx);
    if(water){const gy=ground(nx);if(w2==null||gy-w2<e.G+e.rad*.7+20){ix=-Math.sign(ix||e.face)*.6;e.ix=ix;e.t=2;}const w=wlev(e.x);if(w!=null){if(e.y<w+e.rad*.6+14)iy=Math.max(iy,.4);if(e.y>ground(e.x)-e.G-14&&!s.floor)iy=Math.min(iy,-.25);if(e.st.lung&&!e.st.gill&&!T)iy=clamp((w+150-e.y)/300,-.4,.4);}if(s.floor){iy=1;}}
@@ -213,7 +211,7 @@ const Ani={id:'animal',
   for(const f of this.drops)this.foodDraw(c,f,cf);
   for(const f of FOS)if(!this.fosOK.has(f.id)&&f.x>X0-60&&f.x<X1+60){const y=f.y+Math.sin(G.time*2+f.id)*5,g=c.createRadialGradient(f.x,y,3,f.x,y,48);g.addColorStop(0,'rgba(143,247,210,.75)');g.addColorStop(1,'rgba(143,247,210,0)');E(c,f.x,y,48,48,g);c.save();c.translate(f.x,y);c.rotate(.4);c.lineCap='round';for(const s of[1,-1]){c.beginPath();for(let i=-8;i<=8;i++)c.lineTo(Math.sin(i*.55+G.time*2)*8*s,i*2.3);c.strokeStyle=s>0?'#e9fff6':'#39c79b';c.lineWidth=3.4;c.stroke();}c.restore();}
   /* 動物 */
-  for(const e of this.es){if(e.x+e.hw<X0-60||e.x-e.hw>X1+60||e.y+e.rad*2+e.G<Y0-60||e.y+e.top>Y1+60)continue;e.draw(c);const y=e.y+e.top-e.rad*.3-16/z;if(e.sp.mine)label(c,e.x,y-8/z,'★ '+e.sp.n,z,'#ffe08a');else if(Math.abs(e.x-p.x)<330&&Math.abs(e.y-p.y)<260)label(c,e.x,y-8/z,e.sp.n,z,e.sp.ai==='hunt'?'#ffb3a8':'#fff');if(e.hp<e.st.hpMax)hpBar(c,e.x,y,54/z,e.hp/e.st.hpMax,z);}
+  for(const e of this.es){if(e.x+e.hw<X0-60||e.x-e.hw>X1+60||e.y+e.rad*2+e.G<Y0-60||e.y+e.top>Y1+60)continue;e.draw(c);const y=e.y+e.top-e.rad*.3-16/z;if(Math.abs(e.x-p.x)<330&&Math.abs(e.y-p.y)<260)label(c,e.x,y-8/z,e.sp.n,z,e.sp.ai==='hunt'?'#ffb3a8':'#fff');if(e.hp<e.st.hpMax)hpBar(c,e.x,y,54/z,e.hp/e.st.hpMax,z);}
   if(!(this.dead>0))p.draw(c,p.inv>.3&&Math.sin(G.time*18)>0?.55:1);
   /* 水(前面薄薄一層)與水面 */
   for(const w of waters){const a=Math.max(w.a,X0-10),b=Math.min(w.b,X1+10);if(Y1<w.y-20)continue;c.save();if(!w.sea){c.beginPath();c.moveTo(a,w.y-8);for(const x of gx)if(x>=w.a&&x<=w.b)c.lineTo(x,ground(x));c.lineTo(b,w.y-8);c.clip();}

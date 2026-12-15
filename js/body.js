@@ -164,7 +164,7 @@ function kindName(s,d){if(d.stage==='cell')return'細胞';if(s.gill&&s.lung)retu
 /* ===== 初始造型 ===== */
 const PT=(id,t,v,s=1,rot=0,x)=>({id,t,v,s,rot,...x});
 /* 開頭的厭氧細胞:原核細胞,沒有細胞核 */
-const PRO_D={stage:'cell',size:.62,len:.95,wid:.82,r:[22,26,27,27,27,26,22],b:[0,0,0,0,0,0,0],c1:'#7a58b8',c2:'#cdb6f2',c3:'#3e2a75',c4:'#e8a0d8',pat:'none',parts:[PT('c_flag',0,0)]};
-function starterCell(c){return{stage:'cell',size:.8,len:.8,wid:1,r:[14,22,27,28,27,23,15],b:[0,0,0,0,0,0,0],c1:'#4d8fd6',c2:'#a9e0f5',c3:'#7a4fc0',c4:'#ff9a5c',pat:'none',mito:1,parts:[PT('c_filter',1,0),PT('c_flag',0,0)],...c};}
+const PRO_D={stage:'cell',size:.62,len:.95,wid:.82,r:[22,26,27,27,27,26,22],b:[0,0,0,0,0,0,0],c1:'#7a58b8',c2:'#cdb6f2',c3:'#3e2a75',c4:'#e8a0d8',pat:'none',parts:[]};
+function starterCell(c){return{stage:'cell',size:.8,len:.8,wid:1,r:[14,22,27,28,27,23,15],b:[0,0,0,0,0,0,0],c1:'#4d8fd6',c2:'#a9e0f5',c3:'#7a4fc0',c4:'#ff9a5c',pat:'none',mito:1,parts:[PT('c_filter',1,0)],...c};}
 function starterFish(o,diet){const m=diet==='meat'?'m_carn':diet==='both'?'m_omni':'m_herb';
  return{stage:'animal',size:.8,len:1,wid:1,r:[4,9,16,21,21,18,13],b:[0,0,0,0,0,0,0],c1:o.c1,c2:o.c2,c3:o.c3,c4:o.c4,pat:o.pat==='none'?'grad':o.pat,parts:[PT(m,1,.2,.9),PT('e_round',.9,-.35,.95),PT('b_gill',.72,0,.9),PT('f_side',.58,.45),PT('f_back',.5,-1),PT('f_tail',0,0)]};}

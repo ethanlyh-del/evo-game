@@ -6,8 +6,9 @@ const CONFIG={
  dayLen:360,       /* 一天幾秒 */
  cellGoal:160,     /* 細胞長大到多少可以演化成動物 */
  aerobes:2,        /* 開頭地圖上有幾隻會呼吸的細胞 */
- aerobeMin:1700,   /* 牠們離玩家至少多遠(越大越難找) */
- aerobeSpeed:32,   /* 牠們漂多快(玩家是 150) */
+ aerobeMin:1100,   /* 牠們離玩家至少多遠(越大越難找) */
+ aerobeSpeed:20,   /* 牠們漂多快 */
+ proSpeed:90,      /* 開頭的厭氧細胞游多快 */
  hintAfter:80,     /* 找幾秒後開始給微弱提示 */
  startDna:40,      /* 剛變成動物時多送的 DNA */
 };

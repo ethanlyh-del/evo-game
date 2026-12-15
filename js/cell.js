@@ -13,20 +13,20 @@ function microBg(c,cam,A,B,tint){
 /* ========================================================
    序章:怕氧氣的厭氧細胞
    ======================================================== */
-const Pro={id:'pro',W:5200,N:130,CS:40,con:null,row:0,
+const Pro={id:'pro',W:3600,N:90,CS:40,con:null,row:0,
  start(){const S=G.S;this.con=new Float32Array(this.N*this.N);this.img=document.createElement('canvas');this.img.width=this.img.height=this.N;this.ic=this.img.getContext('2d');this.id8=this.ic.createImageData(this.N,this.N);
   this.seed=Math.random()*900|0;this.t=0;this.look=0;this.d=PRO_D;
   this.ae=[];this.safe=20;this.p={x:this.W/2,y:this.W/2};this.field(1);this.reset();this.field(1);
   toast('你是一個怕氧氣的細胞。淡藍色的氧氣泡泡一碰就死!去找橘色、會呼吸的細胞',6500);},
  reset(){this.p={x:this.W/2,y:this.W/2,vx:0,vy:0,a:0,sta:100};this.safe=20;this.an=newAnim();/* 重生點附近先清掉氧氣 */for(let j=0;j<this.N;j++)for(let i=0;i<this.N;i++)this.con[j*this.N+i]*=smooth((dist((i+.5)*40,(j+.5)*40,this.p.x,this.p.y)-300)/250);this.dead=0;this.got=0;this.ae=[];FX=[];
-  for(let i=0;i<CONFIG.aerobes;i++){let x,y,k=0;do{x=rand(250,this.W-250);y=rand(250,this.W-250);}while((dist(x,y,this.p.x,this.p.y)<CONFIG.aerobeMin||this.ae.some(o=>dist(o.x,o.y,x,y)<1500))&&++k<400);this.ae.push({x,y,a:rand(0,TAU),vx:0,vy:0,t:0,hold:0,w:rand(0,9)});}
+  for(let i=0;i<CONFIG.aerobes;i++){let x,y,k=0;do{x=rand(250,this.W-250);y=rand(250,this.W-250);}while((dist(x,y,this.p.x,this.p.y)<CONFIG.aerobeMin||this.ae.some(o=>dist(o.x,o.y,x,y)<1100))&&++k<400);this.ae.push({x,y,a:rand(0,TAU),vx:0,vy:0,t:0,hold:0,w:rand(0,9)});}
   this.oth=[];for(let i=0;i<26;i++){const o={a:rand(0,TAU),s:rand(.35,.9),k:i%3,an:newAnim(),dumb:i%4===0};this.oth.push(o);this.putOth(o,i<4);}
   this.cam={x:this.p.x-VW/2,y:this.p.y-VH/2};},
  /* 放在沒有氧氣、玩家看不到的地方(near:開場時放在附近) */
  putOth(o,near){for(let k=0;k<60;k++){o.x=near?this.p.x+rand(-420,420):rand(100,this.W-100);o.y=near?this.p.y+rand(-300,300):rand(100,this.W-100);const d=dist(o.x,o.y,this.p.x,this.p.y);if(this.at(o.x,o.y)<.15&&(near?d>120:d>Math.hypot(VW,VH)/2+80))break;}o.dead=0;},
  at(x,y){const n=this.N,f=clamp(x/this.CS-.5,0,n-1.01),g=clamp(y/this.CS-.5,0,n-1.01),i=f|0,j=g|0,a=f-i,b=g-j,c=this.con;return lerp(lerp(c[j*n+i],c[j*n+i+1],a),lerp(c[(j+1)*n+i],c[(j+1)*n+i+1],a),b);},
  /* 氧氣濃度場:慢慢飄動;會呼吸的細胞會吸光周圍,過一陣子才補回來 */
- field(dt){const n=this.N,c=this.con,z=this.t*.018+this.seed;for(let j=0;j<n;j++){const calc=(j&7)===(this.row&7);if(calc||dt>=1)for(let i=0;i<n;i++){const v=n3(i*.1+this.seed,j*.1,z)*.72+n3(i*.23,j*.23+50,z*1.5)*.28;let t=smooth((v-.5)/.08);const d=dist((i+.5)*40,(j+.5)*40,this.W/2,this.W/2);if(this.safe>0)t*=smooth((d-300)/250);const k=j*n+i,st=dt>=1?1:.14*dt*8;c[k]+=clamp(t-c[k],-st*1.5,st);}}
+ field(dt){const n=this.N,c=this.con,z=this.t*.013+this.seed;for(let j=0;j<n;j++){const calc=(j&7)===(this.row&7);if(calc||dt>=1)for(let i=0;i<n;i++){const v=n3(i*.1+this.seed,j*.1,z)*.72+n3(i*.23,j*.23+50,z*1.5)*.28;let t=smooth((v-.5)/.08);const d=dist((i+.5)*40,(j+.5)*40,this.W/2,this.W/2);if(this.safe>0)t*=smooth((d-300)/250);const k=j*n+i,st=dt>=1?1:.14*dt*8;c[k]+=clamp(t-c[k],-st*1.5,st);}}
   this.row++;for(const a of this.ae){const R=175,i0=Math.max(0,(a.x-R)/40|0),i1=Math.min(n-1,(a.x+R)/40|0),j0=Math.max(0,(a.y-R)/40|0),j1=Math.min(n-1,(a.y+R)/40|0);for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const q=smooth((dist((i+.5)*40,(j+.5)*40,a.x,a.y)-115)/60);if(c[j*n+i]>q){if(Math.random()<.02&&c[j*n+i]>.5)FX.push({x:(i+.5)*40,y:(j+.5)*40,vx:(a.x-i*40)*1.2,vy:(a.y-j*40)*1.2,t:0,l:.6,r:4,col:'rgba(200,240,255,.8)'});c[j*n+i]=q;}}}},
  update(dt){this.t+=dt;this.safe-=dt;const p=this.p;stepAnim(this.an,dt);this.field(dt);stepFX(dt);
   /* 旁邊的厭氧細胞:會躲氧氣,但被氧氣飄到一樣會死 */
@@ -36,7 +36,7 @@ const Pro={id:'pro',W:5200,N:130,CS:40,con:null,row:0,
    if(this.at(o.x,o.y)>.5){o.dead=1.6;burst(o.x,o.y,10,'#d8f4ff',80);}}
   if(this.dead>0){this.dead-=dt;if(this.dead<=0){G.S.deaths++;this.reset();this.safe=25;}return;}
   if(this.got>0){this.got+=dt;const a=this.gotA;a.x=lerp(a.x,p.x,dt*3);a.y=lerp(a.y,p.y,dt*3);if(this.got>2.6)becomeCell();return;}
-  this.look+=dt;const A=axis(),dash=IN.hold.dash&&A.m>.1&&p.sta>1;p.sta=clamp(p.sta+dt*(dash?-30:14),0,100);const v=150*(dash?1.75:1);this.an.dash=dash;
+  this.look+=dt;const A=axis(),dash=IN.hold.dash&&A.m>.1&&p.sta>1;p.sta=clamp(p.sta+dt*(dash?-30:14),0,100);const v=CONFIG.proSpeed*(dash?1.75:1);this.an.dash=dash;
   p.vx+=(A.x*v-p.vx)*Math.min(1,dt*4);p.vy+=(A.y*v-p.vy)*Math.min(1,dt*4);p.x=clamp(p.x+p.vx*dt,60,this.W-60);p.y=clamp(p.y+p.vy*dt,60,this.W-60);if(A.m>.1)p.a=turnTo(p.a,Math.atan2(A.y,A.x),dt*5);this.an.wave=1+A.m*2;
   /* 會呼吸的細胞:慢慢漂,不會躲玩家。喜歡氧氣,但有時會漂出來 */
   for(const a of this.ae){a.t-=dt;a.w+=dt;const d=dist(a.x,a.y,p.x,p.y),sp=CONFIG.aerobeSpeed;
@@ -63,7 +63,7 @@ const Pro={id:'pro',W:5200,N:130,CS:40,con:null,row:0,
   if(this.got>1.2){c.fillStyle=`rgba(255,240,210,${clamp((this.got-1.2)/1.3,0,1)})`;c.fillRect(0,0,VW,VH);}},
 };
 function becomeCell(){const S=G.S;S.stage='cell';S.d=starterCell();S.pool=calc(S.d).cost+10;S.grown=0;S.hp=calc(S.d).hpMax;S.food=80;S.sta=S.water=S.air=100;save();enter(S);
- dialog('你活下來了!','<p>你把會呼吸的細胞吞了進去,但沒有消化牠。牠住在你身體裡,幫你把<b>氧氣變成能量</b>。</p><p>從現在開始,氧氣不再是毒藥了!</p><ul><li>吃東西可以得到 <b>DNA</b></li><li>點右上角 <b>🧬</b> 用 DNA 改造自己</li><li>綠色是植物、紅色是肉,要看你裝的是什麼嘴巴</li></ul>',[['開始長大!',null,'go']]);}
+ dialog('你活下來了!','<p>你把會呼吸的細胞吞了進去,但沒有消化牠。牠住在你身體裡,幫你把<b>氧氣變成能量</b>。</p><p>從現在開始,氧氣不再是毒藥了!</p><ul><li>吃東西可以得到 <b>DNA</b></li><li>點右上角 <b>🧬</b> 用 DNA 改造自己</li><li>現在游得很慢,裝上<b>鞭毛</b>或<b>纖毛</b>就會變快</li><li>綠色是植物、紅色是肉,要看你裝的是什麼嘴巴</li></ul>',[['開始長大!',null,'go']]);}
 
 /* ========================================================
    細胞階段
@@ -101,7 +101,7 @@ const Cell={id:'cell',
    if((aggr&&e.rest<=0||e.mad>0&&big)&&d<370/Math.pow(this.z,.5)){e.chase+=dt;e.ta=Math.atan2(dy,dx);sp=.82;if(e.chase>5){e.chase=0;e.rest=rand(4,7);}}
    else if(d<240&&(st.meat&&!big||e.mad>0)){e.ta=Math.atan2(-dy,-dx);sp=.78;}
    else if(e.t<0){e.t=rand(1.5,4);let b=null,bd=260;for(const f of this.fs){const q=dist(f.x,f.y,e.x,e.y);if((f.k==='p'?e.st.plant:e.st.meat)&&q<bd){bd=q;b=f;}}e.ta=b?Math.atan2(b.y-e.y,b.x-e.x):rand(0,TAU);}
-   e.a=turnTo(e.a,e.ta,dt*2.6);const V=e.st.swimV*sp;e.vx+=(Math.cos(e.a)*V-e.vx)*dt*3;e.vy+=(Math.sin(e.a)*V-e.vy)*dt*3;e.x+=e.vx*dt;e.y+=e.vy*dt;e.an.wave=1+sp*3;
+   e.a=turnTo(e.a,e.ta,dt*2.6);const V=e.st.swimV*sp*lerp(.5,1,clamp(S.grown/60,0,1));/* 剛開始大家都游得慢 */e.vx+=(Math.cos(e.a)*V-e.vx)*dt*3;e.vy+=(Math.sin(e.a)*V-e.vy)*dt*3;e.x+=e.vx*dt;e.y+=e.vy*dt;e.an.wave=1+sp*3;
    for(const f of this.fs)if(!f.gone&&(f.k==='p'?e.st.plant:e.st.meat)&&Math.abs(f.x-e.x)<e.r&&Math.abs(f.y-e.y)<e.r){f.gone=1;e.an.bite=1;}
    const ov=e.r+this.r-d;if(ov>0){const m=st.mass/(st.mass+e.st.mass);e.x-=dx/d*ov*m*.5;e.y-=dy/d*ov*m*.5;p.x+=dx/d*ov*(1-m)*.5;p.y+=dy/d*ov*(1-m)*.5;
     if(e.cd<=0&&e.st.canAtk&&(aggr||e.mad>0||e.st.thorn>1)&&(Math.cos(Math.atan2(dy,dx)-e.a)>.35||e.st.thorn>1)){e.cd=.9;e.an.bite=1;this.hurtP(e.st.dmg*(e.role==='hunt'?.75:.45),e);if(this.dead)return;}}
