@@ -91,7 +91,7 @@ const Cell={id:'cell',
   if(st.photo)S.food=Math.min(100,S.food+st.photo*.6*dt);
   const why=tickNeeds(st,dt,{water:0,breath:true,air:30,dash:dash?28/(1+st.jet*.5):0});if(why)return this.die(why);
   /* 攻擊:往前衝咬 */
-  if(took('atk')&&p.cd<=0&&S.sta>6){p.cd=.45;S.sta-=6;this.an.bite=1;p.vx+=Math.cos(p.a)*210;p.vy+=Math.sin(p.a)*210;let any=false;for(const e of this.es){const d=dist(e.x,e.y,p.x,p.y)-e.r-this.r;if(st.elec&&d<130*S.d.size+40){this.hurt(e,4*st.elec,true);FX.push({x:e.x,y:e.y,vx:0,vy:0,t:0,l:.35,r:e.r,ring:1,col:'#aef6ff'});any='z';}if(d<26*S.d.size&&Math.cos(Math.atan2(e.y-p.y,e.x-p.x)-p.a)>.2){this.hurt(e,st.dmg,true);if(st.venom)e.poi=4;any=any||1;}}if(any==='z')SFX.zap();else if(!any)tone(260,180,.08,'sine',.08);}
+  if(took('atk')&&st.canAtk&&p.cd<=0&&S.sta>6){p.cd=.45;S.sta-=6;this.an.bite=1;p.vx+=Math.cos(p.a)*210;p.vy+=Math.sin(p.a)*210;let any=false;for(const e of this.es){const d=dist(e.x,e.y,p.x,p.y)-e.r-this.r;if(st.elec&&d<130*S.d.size+40){this.hurt(e,4*st.elec,true);FX.push({x:e.x,y:e.y,vx:0,vy:0,t:0,l:.35,r:e.r,ring:1,col:'#aef6ff'});any='z';}if(d<26*S.d.size&&Math.cos(Math.atan2(e.y-p.y,e.x-p.x)-p.a)>.2){this.hurt(e,st.dmg,true);if(st.venom)e.poi=4;any=any||1;}}if(any==='z')SFX.zap();else if(!any)tone(260,180,.08,'sine',.08);}
   /* 食物 */
   for(const f of this.fs){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=1-2*dt;f.vy*=1-2*dt;const d=dist(f.x,f.y,p.x,p.y);if(d<this.r*1.5+12){const ok=f.k==='p'?st.plant:st.meat;if(ok){f.vx+=(p.x-f.x)*9*dt*4;f.vy+=(p.y-f.y)*9*dt*4;if(d<this.r*.85+f.r){f.gone=1;this.an.bite=1;S.food=Math.min(100,S.food+(f.k==='p'?5:8)*ok);gain(f.k==='p'?1:2,f.x,f.y);burst(f.x,f.y,6,f.k==='p'?'#9df06a':'#ff8f9a',70);SFX.eat();count('eat',10,'eat10');}}else if(d<this.r)toastEvery('diet',f.k==='p'?'你的嘴巴不能吃植物,裝「濾食口」或「吸管口」':'你的嘴巴不能吃肉,裝「大顎」或「吸管口」',40);}}
   const lim=Math.hypot(VW,VH)/this.z*1.05;
@@ -104,7 +104,7 @@ const Cell={id:'cell',
    e.a=turnTo(e.a,e.ta,dt*2.6);const V=e.st.swimV*sp;e.vx+=(Math.cos(e.a)*V-e.vx)*dt*3;e.vy+=(Math.sin(e.a)*V-e.vy)*dt*3;e.x+=e.vx*dt;e.y+=e.vy*dt;e.an.wave=1+sp*3;
    for(const f of this.fs)if(!f.gone&&(f.k==='p'?e.st.plant:e.st.meat)&&Math.abs(f.x-e.x)<e.r&&Math.abs(f.y-e.y)<e.r){f.gone=1;e.an.bite=1;}
    const ov=e.r+this.r-d;if(ov>0){const m=st.mass/(st.mass+e.st.mass);e.x-=dx/d*ov*m*.5;e.y-=dy/d*ov*m*.5;p.x+=dx/d*ov*(1-m)*.5;p.y+=dy/d*ov*(1-m)*.5;
-    if(e.cd<=0&&(aggr||e.mad>0||e.st.thorn>1)&&(Math.cos(Math.atan2(dy,dx)-e.a)>.35||e.st.thorn>1)){e.cd=.9;e.an.bite=1;this.hurtP(e.st.dmg*(e.role==='hunt'?.75:.45),e);if(this.dead)return;}}
+    if(e.cd<=0&&e.st.canAtk&&(aggr||e.mad>0||e.st.thorn>1)&&(Math.cos(Math.atan2(dy,dx)-e.a)>.35||e.st.thorn>1)){e.cd=.9;e.an.bite=1;this.hurtP(e.st.dmg*(e.role==='hunt'?.75:.45),e);if(this.dead)return;}}
    if(d>lim)e.gone=1;}
   for(let i=0;i<this.es.length;i++)for(let j=i+1;j<this.es.length;j++){const a=this.es[i],b=this.es[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,o=a.r+b.r-d;if(o>0){a.x-=dx/d*o*.3;a.y-=dy/d*o*.3;b.x+=dx/d*o*.3;b.y+=dy/d*o*.3;}}
   this.es=this.es.filter(e=>!e.gone);this.fs=this.fs.filter(f=>!f.gone&&dist(f.x,f.y,p.x,p.y)<lim);if(this.fs.length<62)this.food();if(this.es.length<11&&Math.random()<dt*1.5)this.spawn();

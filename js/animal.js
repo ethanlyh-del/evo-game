@@ -148,12 +148,12 @@ const Ani={id:'animal',
   const K=this.cam;K.x=lerp(K.x,clamp(p.x+p.vx*.35,VW/2/this.z,WX-VW/2/this.z),Math.min(1,dt*4));K.y=lerp(K.y,p.y+p.vy*.12-(p.inW?0:VH*.1/this.z),Math.min(1,dt*4));
   hud(dt,st);this.btnT=(this.btnT||0)-dt;if(this.btnT<0){this.btnT=.15;const f=this.near(),d=!f&&this.canDrink();$('#aEat').innerHTML=f?'🍽️<i>吃</i>':d?'💧<i>喝水</i>':'🍽️<i>吃</i>';$('#aEat').classList.toggle('dim',!f&&!d);$('#aJump').innerHTML=st.canFly?'🪽<i>飛</i>':'⤴️<i>跳</i>';}},
  act(dt){const S=G.S,p=this.p,st=p.st;
-  if((took('atk')||IN.hold.atk)&&this.cdA<=0){if(S.sta<4){toastEvery('tired','⚡ 太累了,先休息一下',6);}else{this.cdA=.5;S.sta-=4;p.an.bite=1;const h=p.head();let b=null,bd=1e9;for(const e of this.es){const d=Math.min(dist(e.x,e.y,h.x,h.y),dist(e.x,e.y,p.x,p.y)-p.hw*.6)-e.rad,q=d+((e.x-p.x)*p.face<-10?30:0);if(d<42+26*p.d.size+st.reach*.5&&q<bd){bd=q;b=e;}}
+  if((took('atk')||IN.hold.atk)&&st.canAtk&&this.cdA<=0){if(S.sta<4){toastEvery('tired','⚡ 太累了,先休息一下',6);}else{this.cdA=.5;S.sta-=4;p.an.bite=1;const h=p.head();let b=null,bd=1e9;for(const e of this.es){const d=Math.min(dist(e.x,e.y,h.x,h.y),dist(e.x,e.y,p.x,p.y)-p.hw*.6)-e.rad,q=d+((e.x-p.x)*p.face<-10?30:0);if(d<42+26*p.d.size+st.reach*.5&&q<bd){bd=q;b=e;}}
    if(b){if((b.x-p.x)*p.face<0)p.face*=-1;p.vx+=p.face*110;this.hurt(b,st.dmg*rand(.85,1.15),p);if(st.venom)b.poi=5;b.vx+=Math.sign(b.x-p.x)*120*Math.min(1,st.mass/b.st.mass);}
    else{tone(260,180,.08,'sine',.08);for(const t of FLORA)if((t.k==='tree'||t.k==='palm')&&Math.abs(t.x-p.x)<p.hw+46&&Math.abs(p.y-t.y)<260){const f=FOODS.find(f=>f.par===t&&f.amt>0);if(f){f.amt=0;f.t=0;t.sh=1;this.drops.push({x:f.x,y:f.y,k:f.k,vx:rand(-30,30),vy:0,t:60,a:0});SFX.pop();break;}}}}}
   if((took('eat')||IN.hold.eat)&&!(this.eatT>G.time)){const f=this.near();if(f){const q=DIET[f.k],ok=q[0]==='p'?st.plant:st.meat;this.eatT=G.time+.36;p.an.bite=1;if(f.max){f.amt--;f.t=0;}else f.gone=1;const big=Math.pow(Math.max(1,st.mass/20),-.22);S.food=Math.min(100,S.food+q[1]*ok*big);S.water=Math.min(100,S.water+q[2]);/* 植物每兩口 1 DNA,肉和果實每口都有 */S.n.bite=(S.n.bite||0)+1;if(q[0]==='m')gain(2,f.x,f.y);else if(f.k==='fruit'||f.k==='coco'||S.n.bite%2===0)gain(1,f.x,f.y);burst(f.x,f.y,7,q[0]==='m'?'#ff8f8f':'#b5ef7a',90);SFX.eat();count('eat',8,'eat8');}
    else if(this.canDrink()){this.eatT=G.time+.3;p.an.bite=.6;S.water=Math.min(100,S.water+11);SFX.drink();burst(p.head().x,this.canDrink().y,5,'#bfeaff',70,{g:200});done('drink');}
-   else{this.eatT=G.time+.5;const b=this.near(true);if(b)toastEvery('diet',DIET[b.k][0]==='p'?'你的嘴巴不能吃植物,去 🧬 換嘴巴':'你的嘴巴不能吃肉,去 🧬 換嘴巴',5);else if(p.inW&&wlev(p.x)===0&&!st.gill)toastEvery('salt','海水太鹹了,不能喝!',5);}}},
+   else{this.eatT=G.time+.5;const b=this.near(true);if(b)toastEvery('diet',!st.plant&&!st.meat?'你沒有嘴巴,不能吃東西,去 🧬 裝一個':DIET[b.k][0]==='p'?'你的嘴巴不能吃植物,去 🧬 換嘴巴':'你的嘴巴不能吃肉,去 🧬 換嘴巴',5);else if(p.inW&&wlev(p.x)===0&&!st.gill)toastEvery('salt','海水太鹹了,不能喝!',5);}}},
  ai(dt){const p=this.p,pm=p.st.mass,alive=!(this.dead>0);
   for(const e of this.es){const s=e.sp,d=dist(e.x,e.y,p.x,p.y),water=s.hab==='sea'||s.hab==='lake';e.hit=Math.max(0,e.hit-dt*4);e.cd-=dt;e.t-=dt;e.rest-=dt;e.mad-=dt;e.scare=(e.scare||0)-dt;
    if(e.poi>0){e.poi-=dt;e.hp-=dt*p.st.venom*2;if(Math.random()<dt*5)burst(e.x,e.y,1,'#b6f53c',40);if(e.hp<=0){this.hurt(e,1,p);continue;}}
@@ -164,7 +164,7 @@ const Ani={id:'animal',
    if(mode!=='hunt'){if(e.scare>0&&(s.ai==='shy'||e.st.mass<=pm*.35)||alive&&s.ai==='shy'&&p.st.meat&&pm>e.st.mass*.5&&d<190+p.rad){mode='flee';T=p;}else if(e.foe&&e.foe!==p&&!e.foe.gone&&dist(e.foe.x,e.foe.y,e.x,e.y)<320){mode=s.ai==='shy'?'flee':'hunt';T=e.foe;}}
    let ix=0,iy=0,fast=false,jump=false;
    if(T){const dx=T.x-e.x,dy=T.y-e.y,m=Math.hypot(dx,dy)||1,q=mode==='flee'?-1:1;ix=dx/m*q;iy=dy/m*q;if(!water&&Math.abs(dx)>e.hw*.5)ix=Math.sign(dx)*q;fast=mode==='flee'?d<260:m>180;
-    if(mode==='hunt'){e.chase+=dt;if(e.chase>6.5){e.chase=0;e.rest=rand(8,15);e.mad=0;e.foe=null;e.tg=null;}if(m<e.hw*.55+T.rad+26){ix*=.15;if(e.cd<=0){e.cd=1.15;e.an.bite=1;if(T===p)this.hurtP(e.st.dmg*lerp(.34,.58,clamp(G.S.grown/300,0,1)),e);else{this.hurt(T,e.st.dmg*.9,e);if(T.gone){e.rest=rand(8,14);e.tg=null;}}}}}}
+    if(mode==='hunt'){e.chase+=dt;if(e.chase>6.5){e.chase=0;e.rest=rand(8,15);e.mad=0;e.foe=null;e.tg=null;}if(m<e.hw*.55+T.rad+26){ix*=.15;if(e.cd<=0&&e.st.canAtk){e.cd=1.15;e.an.bite=1;if(T===p)this.hurtP(e.st.dmg*lerp(.34,.58,clamp(G.S.grown/300,0,1)),e);else{this.hurt(T,e.st.dmg*.9,e);if(T.gone){e.rest=rand(8,14);e.tg=null;}}}}}}
    else{if(e.t<0){e.t=rand(2,5);const a=rand(0,TAU);e.ix=Math.random()<.35?0:Math.cos(a)<0?-.45:.45;e.iy=Math.sin(a)*.3;if(s.mine&&d<600)e.ix=Math.sign(p.x-e.x)*.4;}ix=e.ix;iy=e.iy;}
    /* 待在自己的環境 */
    const nx=e.x+Math.sign(ix||e.face)*(e.hw+50),w2=wlev(nx);

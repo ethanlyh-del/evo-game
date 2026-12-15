@@ -153,6 +153,8 @@ function calc(d){
  s.jumpV=(380+330*sat(s.jump,1.2))*Math.pow(rel,-.05);
  s.dmg=(3+s.atk*1.15)*Math.pow(rel,.27);
  s.staMax=Math.round(100+s.sta);
+ /* 沒有嘴巴也沒有武器就不能攻擊 */
+ s.canAtk=d.parts.some(p=>PARTS[p.id]&&(PARTS[p.id].cat==='mouth'||PARTS[p.id].cat==='weapon'));if(!s.canAtk)s.dmg=0;
  s.def=1/(1+s.arm*.28);
  s.canFly=s.fly>0&&s.fly*70>s.mass;
  s.airMax=(22+Math.min(45,Math.pow(s.mass,.6)))*s.air;

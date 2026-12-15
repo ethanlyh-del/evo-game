@@ -25,9 +25,12 @@ let saveOK=true;
 function saveDB(){try{localStorage.setItem(KEY,JSON.stringify(DB));saveOK=true;}catch(e){if(saveOK)toast('⚠️ 這個瀏覽器沒辦法存檔(可能開了私密瀏覽)');saveOK=false;}}
 const G={mode:null,slot:-1,S:null,paused:false,shake:0,time:0};
 function newSlot(){return{v:1,name:'',stage:'pro',d:null,pool:0,grown:0,food:80,water:100,sta:100,hp:1,air:100,x:null,y:null,ms:{},fos:[],time:0,deaths:0,n:{}};}
-function save(){if(!G.S)return;if(G.mode&&G.mode.store)G.mode.store();DB.slots[G.slot]=G.S;saveDB();}
+function save(){if(!G.S)return;if(G.mode&&G.mode.store)G.mode.store();if(Ed.on)Ed.draft();DB.slots[G.slot]=G.S;saveDB();saveTag();}
+/* 自動儲存:每 3 秒一次,離開畫面時也會存 */
+function saveTag(){const e=$('#sav');e.textContent=saveOK?'💾 已自動儲存':'⚠️ 沒辦法儲存';e.classList.toggle('bad',!saveOK);}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{});}catch(e){}
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden){save();clearInput();}});
-setInterval(()=>{if(G.S&&!G.paused)save();},10000);
+setInterval(()=>{if(G.S&&(!G.paused||Ed.on))save();},3000);
 
 /* ===== 聲音 ===== */
 let AC=null,master=null;
@@ -41,11 +44,14 @@ setInterval(()=>{if(!AC||DB.mute||AC.state!=='running'||document.hidden)return;c
 
 /* ===== 輸入:左半邊任意處是搖桿 ===== */
 const IN={id:null,bx:0,by:0,x:0,y:0,mag:0,keys:{},hold:{},hit:{}};
-function clearInput(){IN.id=null;IN.x=IN.y=IN.mag=0;IN.keys={};IN.hold={};IN.hit={};document.querySelectorAll('.act.on').forEach(b=>b.classList.remove('on'));}
-const JR=58;
-cv.addEventListener('pointerdown',e=>{if(e.clientX>VW*.6||IN.id!==null)return;IN.id=e.pointerId;IN.bx=e.clientX;IN.by=e.clientY;IN.px=e.clientX;IN.py=e.clientY;try{cv.setPointerCapture(e.pointerId);}catch(_){}});
-cv.addEventListener('pointermove',e=>{if(e.pointerId!==IN.id)return;let dx=e.clientX-IN.bx,dy=e.clientY-IN.by,m=Math.hypot(dx,dy);if(m>JR){IN.bx+=dx*(1-JR/m);IN.by+=dy*(1-JR/m);dx*=JR/m;dy*=JR/m;m=JR;}IN.px=IN.bx+dx;IN.py=IN.by+dy;const k=m<8?0:(m-8)/(JR-8);IN.x=m?dx/m*k:0;IN.y=m?dy/m*k:0;});
-const jEnd=e=>{if(e.pointerId===IN.id){IN.id=null;IN.x=IN.y=0;}};cv.addEventListener('pointerup',jEnd);cv.addEventListener('pointercancel',jEnd);cv.addEventListener('lostpointercapture',jEnd);
+function clearInput(){IN.id=null;joyShow(false);IN.x=IN.y=IN.mag=0;IN.keys={};IN.hold={};IN.hit={};document.querySelectorAll('.act.on').forEach(b=>b.classList.remove('on'));}
+/* 搖桿跟「荒野求生」一樣:底座出現在手指按下的地方,之後固定不動;沒按時左下角有虛線圈提示 */
+const JR=60,JTOP=120,JW=.52;
+function joyShow(on){$('#joyBase').style.display=$('#joyKnob').style.display=on?'block':'none';$('#joyHint').style.display=on?'none':'flex';}
+function joyPos(e){let dx=e.clientX-IN.bx,dy=e.clientY-IN.by;const m=Math.hypot(dx,dy);if(m>JR){dx*=JR/m;dy*=JR/m;}IN.x=dx/JR;IN.y=dy/JR;const b=$('#joyBase').style,k=$('#joyKnob').style;b.left=IN.bx+'px';b.top=IN.by+'px';k.left=IN.bx+dx+'px';k.top=IN.by+dy+'px';}
+cv.addEventListener('pointerdown',e=>{if(!G.mode||G.paused||IN.id!==null||e.clientX>VW*JW||e.clientY<JTOP)return;e.preventDefault();IN.id=e.pointerId;IN.bx=clamp(e.clientX,75,VW*JW-75);IN.by=clamp(e.clientY,JTOP+75,VH-75);try{cv.setPointerCapture(e.pointerId);}catch(_){}joyShow(true);joyPos(e);});
+cv.addEventListener('pointermove',e=>{if(e.pointerId===IN.id)joyPos(e);});
+const jEnd=e=>{if(e.pointerId===IN.id){IN.id=null;IN.x=IN.y=0;joyShow(false);}};cv.addEventListener('pointerup',jEnd);cv.addEventListener('pointercancel',jEnd);cv.addEventListener('lostpointercapture',jEnd);
 document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('dblclick',e=>e.preventDefault());document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('touchmove',e=>{if(!e.target.closest('.scroll,textarea,input'))e.preventDefault();},{passive:false});
 const KM={j:'atk',k:'eat',' ':'jump',shift:'dash',e:'eat'};
@@ -54,7 +60,6 @@ addEventListener('keyup',e=>{const k=e.key.toLowerCase();IN.keys[k]=0;if(KM[k])I
 document.querySelectorAll('.act').forEach(b=>{const n=b.dataset.b;b.addEventListener('pointerdown',e=>{e.preventDefault();IN.hold[n]=1;IN.hit[n]=1;b.classList.add('on');try{b.setPointerCapture(e.pointerId);}catch(_){}});const u=()=>{IN.hold[n]=0;b.classList.remove('on');};b.addEventListener('pointerup',u);b.addEventListener('pointercancel',u);b.addEventListener('lostpointercapture',u);});
 function axis(){let x=IN.x,y=IN.y;const K=IN.keys;const kx=(K.d||K.arrowright?1:0)-(K.a||K.arrowleft?1:0),ky=(K.s||K.arrowdown?1:0)-(K.w||K.arrowup?1:0);if(kx||ky){const m=Math.hypot(kx,ky);x=kx/m;y=ky/m;}return{x,y,m:Math.min(1,Math.hypot(x,y))};}
 function took(b){const h=IN.hit[b];IN.hit[b]=0;return h;}
-function drawStick(c){if(IN.id===null)return;E(c,IN.bx,IN.by,JR,JR,'rgba(255,255,255,.10)','rgba(255,255,255,.35)',2);E(c,IN.px,IN.py,26,26,'rgba(255,255,255,.45)','rgba(255,255,255,.7)',2);}
 
 /* ===== 小特效 ===== */
 let FX=[];
@@ -101,7 +106,7 @@ function tickNeeds(st,dt,f){const S=G.S;
 let hudT=0;
 function hud(dt,st){hudT-=dt;if(hudT>0)return;hudT=.12;const S=G.S;
  setBar('hp',S.hp/st.hpMax*100);$('#v_hp').textContent=Math.ceil(Math.max(0,S.hp))+'/'+st.hpMax;setBar('food',S.food);setBar('water',S.water);setBar('sta',S.sta/st.staMax*100);$('#v_sta').textContent=Math.ceil(S.sta)+'/'+st.staMax;setBar('air',S.air);
- $('#r_air').classList.toggle('hide',S.air>=99.5);$('#dna').textContent=S.pool-calc(S.d).cost;$('#kg').textContent=massTxt(st.mass,S.d);
+ $('#r_air').classList.toggle('hide',S.air>=99.5);$('#aAtk').classList.toggle('hide',!st.canAtk);$('#dna').textContent=S.pool-calc(S.d).cost;$('#kg').textContent=massTxt(st.mass,S.d);
  const g=goal();$('#goal').innerHTML=g?`🎯 ${g[1]}${g[0]==='grow'?`　<b>${Math.min(100,S.grown/CONFIG.cellGoal*100|0)}%</b>`:''}`:'🌟 所有目標都完成了,自由探索吧!';
  $('#bEvo').classList.toggle('hide',!(S.stage==='cell'&&S.grown>=CONFIG.cellGoal));}
 const massTxt=(m,d)=>d.stage==='cell'?m.toFixed(1)+' 奈克':m<10?m.toFixed(1)+' 公斤':Math.round(m)+' 公斤';
